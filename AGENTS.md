@@ -54,7 +54,7 @@ Two invariants that are easy to break and expensive to unbreak:
 ## Architecture
 
 - Backend: Python, FastAPI, SQLAlchemy, Alembic, Postgres.
-- Frontend: Next.js App Router, TypeScript, Tailwind CSS. The planner workbench is desktop-first and the member companion is mobile-first (PWA-ready); see **Style** and [ADR 0001](docs/decisions/0001-desktop-first-workbench.md). A native member app (Expo) is planned as a second client of the same REST API.
+- Frontend: Next.js App Router, TypeScript, Tailwind CSS. The planner workbench is desktop-first and the member companion is mobile-first (PWA-ready); see **Style** and [ADR 0001](docs/decisions/0001-desktop-first-workbench.md). A native member app (Expo) is deferred for now, with the REST API, bearer auth, and shared packages kept ready for it as a future second client.
 - MCP: FastMCP from the start. MCP tools and resources must reuse the same backend service layer as REST endpoints. MCP targeting uses **`MCP_ORGANIZATION_ID`** when set, otherwise the default organization id (see `README.md`); it is not tied to a browser user’s active membership.
 - Runtime: Docker Compose for local development with Postgres, backend, **solver-worker**, frontend, and MCP services. Production-oriented stack and Cloudflare/GitHub Actions notes live in [deploy/README.md](deploy/README.md) and [docker-compose.prod.yml](docker-compose.prod.yml).
 

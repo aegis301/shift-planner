@@ -15,7 +15,7 @@ Companion documents:
   prompt. `created-issues.json` maps file prefix to GitHub issue number.
 - `docs/rollout/solver-spike-findings.md` — the CP-SAT spike. Issue #75 is built on it.
 
-Last updated: 2026-10-07.
+Last updated: 2026-12-15.
 
 ## What this rollout is
 
@@ -119,12 +119,12 @@ dependencies are in the ADR's **Work plan** table.
 | #120 | Member API `/api/v1/me` | shipped |
 | #121 | npm workspace and shared packages | shipped |
 | #156 | Resizable workbench panes (roster grid, workload, inspector in one panel) | this change |
-| #122 | Expo member app scaffold | open |
-| #123 | Offline duty activity capture | open |
-| #124 | Member app: wishes, swaps, hours, calendar | open |
-| #125 | Push as a channel of #101's notifications (design: PR #127; needs #101 implemented) | open |
+| #122 | Expo member app scaffold | deferred |
+| #123 | Offline duty activity capture | deferred |
+| #124 | Member app: wishes, swaps, hours, calendar | deferred |
+| #125 | Push as a channel of #101's notifications (design: PR #127; needs #101 implemented) | deferred |
 
-#109 through #121 have shipped. #122 is next (Expo member app). The npm workspace is `frontend` plus `packages/*`. `mobile/` is not listed until that directory exists. #123 can use `Organization.timezone` for offline capture. `/api/v1/me` is the member API for the web member area and the native app. It has no MCP tools, because MCP has no person. The selected month's period roster can be refreshed from current shift-group membership. Assignments that another covering group still needs, including a published group, stay, and derived hours for a removed member are reconciled in that transaction. MCP can preview and apply the refresh. The roster grid defaults to one column per template and position (`?rosterView=template`). Day/night splits a template only when it has both, and variant view still shows each variant. The wishes cell uses the day-status fill, a blocking status adds a block mark, and the inspector lists that member's comments and wishes for the month (#145). Wish and no-go are filled chips on the wishes grid and the roster cell. The roster slot panel shows the assignee's status, wish or no-go, and comment for that day.
+#109 through #121 have shipped. Building and deploying the native mobile app (#122 to #125; PR #154 closed unmerged) is deferred for now. The mobile-ready foundation stays on `main` for when it is picked up later: bearer device sessions (#119), the `/api/v1/me` member API (#120), the shared `@shift-planner/*` packages (#121), and the mobile-first web member companion. The npm workspace is `frontend` plus `packages/*`. `mobile/` is not listed until that directory exists. #123 can use `Organization.timezone` for offline capture. `/api/v1/me` is the member API for the web member area and the future native app. It has no MCP tools, because MCP has no person. The selected month's period roster can be refreshed from current shift-group membership. Assignments that another covering group still needs, including a published group, stay, and derived hours for a removed member are reconciled in that transaction. MCP can preview and apply the refresh. The roster grid defaults to one column per template and position (`?rosterView=template`). Day/night splits a template only when it has both, and variant view still shows each variant. The wishes cell uses the day-status fill, a blocking status adds a block mark, and the inspector lists that member's comments and wishes for the month (#145). Wish and no-go are filled chips on the wishes grid and the roster cell. The roster slot panel shows the assignee's status, wish or no-go, and comment for that day.
 
 **Why #75 is split.** The spike showed that encoding all 18 rules at once is the way to get a
 model nobody can debug. Tier A is the set the TdL fixture actually exercises and that the spike
@@ -136,8 +136,7 @@ one issue means a PR whose failures cannot be attributed.
 
 Do not reopen these without a reason that is new:
 
-- **The planner workbench is desktop-first; the member companion is mobile-first and becomes an
-  Expo app.** See `docs/decisions/0001-desktop-first-workbench.md`.
+- **The planner workbench is desktop-first; the member companion is mobile-first (native Expo app deferred).** See `docs/decisions/0001-desktop-first-workbench.md`. Building and deploying the native Expo app (#122 to #125) is postponed for now, while the mobile-first web member companion and the mobile-ready foundation (bearer auth, `/api/v1/me`, shared `@shift-planner/*` packages) remain on `main`.
 
 - **Fairness is rolling over 12 months**, not per-period or per-year.
 - **Rule sets are configurable per organization.** There is no single hardcoded German rule set;
