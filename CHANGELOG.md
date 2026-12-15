@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-15
+- **Native mobile app deferred:** Building and deploying the native Expo member app (#122 to #125; PR #154 closed unmerged) is postponed for now. The mobile-ready foundation remains on `main` for a future mobile extension: bearer device sessions, the `/api/v1/me` member API, the shared `@shift-planner/*` packages, and the mobile-first web member companion.
+
 ## 2026-11-22
 - **Lint:** Collapsed a nested `if` in the recurring-pattern cell sync in `backend/app/services/matrix.py` to satisfy Ruff `SIM102` (newest Ruff); behavior is unchanged.
 
