@@ -53,7 +53,32 @@ No schema or migration changes are required.
 - `OptOutWeeklyCapRule` (`WORKTIME_WEEKLY_AVERAGE_OPT_OUT`), `MaxConsecutiveWorkDaysRule`,
   `MaxDutiesPerPeriodRule`, and `DocumentationRequirementRule` (stays post-solve).
 - Changing `MaxDailyWorkingTimeRule` or the `infeasible` fixture profile.
+- Filling the two unstaffable `bd24` slots below. They are deliberate. Do not change the seed
+  or the fixture to staff them.
 - Frontend or MCP API shape changes.
+
+## Deliberate infeasibility: `bd24` on 2026-10-01 and 2026-10-21
+
+`seed_solver_fixture --profile infeasible --rng-seed 1` for 2026-10 leaves `bd24` with an empty
+eligible set on **2026-10-01** and **2026-10-21** (`eligible_member_ids_for_slot`). That is the
+profile's intended partial roster. The solver reports both as unfilled slack. Do not change the
+seed or the fixture to fill them.
+
+`bd24` carries an `error`-severity `team_member_property_requirement` (`facharzt` equals `ja`),
+so only three of the ten members are candidates. With `--rng-seed 1` those three are members 2,
+3 and 5, and each of those days blocks all three before CP-SAT runs:
+
+- **2026-10-01.** The fixture writes a `bd24` no-go for every `facharzt=ja` member on the first
+  `bd24` date (`ROSTER_TEMPLATE_NO_GO_CONFLICT`).
+- **2026-10-21.** The same seed's wishes and day statuses block the three candidates one by one:
+  member 2 has `lehre` on 2026-10-21 (`ROSTER_MATRIX_UNAVAILABLE_OVERLAP`), member 3 has a
+  `bd24` no-go on 2026-10-21 (`ROSTER_TEMPLATE_NO_GO_CONFLICT`), and member 5 has `urlaub` on
+  2026-10-22, which overlaps the overnight `bd24` (08:00–08:00) (`ROSTER_MATRIX_UNAVAILABLE_OVERLAP`).
+
+The Tier B encodings do not move either hole. The `infeasible` profile adopts the TV-Ärzte (TdL)
+preset, which does not activate `min_rest_period`, `rest_after_long_duty` or `weekly_average_cap`.
+The holes are also empty eligibility masks, so there is no decision variable for those slots for
+a later constraint to fill.
 
 ## Acceptance criteria
 
@@ -113,4 +138,7 @@ Task: encode the Tier B statutory rules (`min_rest_period`, `rest_after_long_dut
    after.
 5. Run `cd backend && ruff check app && pytest` and update `docs/rollout/STATE.md`, `AGENTS.md`,
    and `CHANGELOG.md`.
+6. The infeasible profile's two unstaffable `bd24` slots (2026-10-01 and 2026-10-21 with
+   `--rng-seed 1`) are deliberate infeasibility. Do not change the seed or the fixture to fill
+   them. See "Deliberate infeasibility" in the issue body.
 ```
