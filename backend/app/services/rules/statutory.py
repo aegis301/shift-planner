@@ -177,6 +177,48 @@ def _warning(
     )
 
 
+def _is_locked_assignment(model: object, slot_id: int, member_id: int) -> bool:
+    if slot_id in model.fixed_assignments:
+        return model.fixed_assignments[slot_id] == member_id
+    if slot_id in model.target_slot_ids:
+        return False
+    return model.constant_assignments.get(slot_id) == member_id
+
+
+def _active_candidate_members(model: object) -> list[int]:
+    member_ids: set[int] = set()
+    for slot in model.target_slots:
+        member_ids.update(model.iter_candidates(slot.id))
+        fixed_member = model.fixed_assignments.get(slot.id)
+        if fixed_member is not None:
+            member_ids.add(fixed_member)
+    return sorted(member_ids)
+
+
+def _cpsat_pair_constraint(
+    model: object,
+    left,
+    right,
+    *,
+    left_locked: bool,
+    right_locked: bool,
+    severity: str,
+    code: str,
+) -> None:
+    if left is None or right is None:
+        return
+    if left_locked and right_locked:
+        return
+    if severity == "error":
+        model.cp_model.Add(left + right <= 1)
+        return
+    if severity != "warning":
+        return
+    violation = model.new_bool(code)
+    model.cp_model.Add(violation >= left + right - 1)
+    model.add_penalty(code, violation, model.weights.pair_warning)
+
+
 def _cpsat_daily_pair(model: object, left, right, *, severity: str, code: str) -> None:
     if left is None or right is None:
         return
@@ -322,6 +364,42 @@ def _occupancy_intervals(state: PlanState, member_id: int, *, call_out_handling:
     return merged
 
 
+def _is_occupancy_slot(slot: RosterSlot) -> bool:
+    if _slot_interval(slot) is None:
+        return False
+    template = slot.shift_template
+    return template is None or template.category != "rufdienst"
+
+
+def _constant_call_out_intervals(
+    model: object,
+    state: PlanState,
+    member_id: int,
+) -> list[tuple[datetime, datetime]]:
+    ruf_slot_ids = {
+        slot_id
+        for slot_id, assigned_member in model.constant_assignments.items()
+        if assigned_member == member_id
+        and (slot := state.slots_by_id.get(slot_id)) is not None
+        and slot.shift_template is not None
+        and slot.shift_template.category == "rufdienst"
+    }
+    if not ruf_slot_ids:
+        return []
+    intervals: list[tuple[datetime, datetime]] = []
+    for entry in state.time_entries_by_member_id.get(member_id, ()):
+        if getattr(entry, "kind", None) != "call_out":
+            continue
+        if getattr(entry, "roster_slot_id", None) not in ruf_slot_ids:
+            continue
+        start = _as_utc(getattr(entry, "started_at", None))
+        end = _as_utc(getattr(entry, "ended_at", None))
+        if start is None or end is None or end <= start:
+            continue
+        intervals.append((start, end))
+    return intervals
+
+
 class MinRestPeriodRule:
     def __init__(self, config: WorkTimeRuleMinRestPeriod) -> None:
         self.config = config
@@ -330,6 +408,7 @@ class MinRestPeriodRule:
         extra_days = max(2, int(config.compensation_window_days))
         self.lookback = timedelta(days=extra_days)
         self.roster_lookback = timedelta(days=extra_days)
+        self.cpsat_supported = True
 
     def evaluate(self, state: PlanState) -> list[ValidationWarning]:
         required = timedelta(minutes=_hours_to_minutes(self.config.hours))
@@ -396,6 +475,71 @@ class MinRestPeriodRule:
                 )
         return warnings
 
+    def to_cpsat(self, model: object, variables: object, state: PlanState) -> None:
+        del variables
+        if model.phase != "constrain" or self.severity not in ("error", "warning"):
+            return
+        required = timedelta(minutes=_hours_to_minutes(self.config.hours))
+        occupancy_slots: list[tuple[RosterSlot, datetime, datetime]] = []
+        for slot in state.slots_by_id.values():
+            if not _is_occupancy_slot(slot):
+                continue
+            interval = _slot_interval(slot)
+            if interval is not None:
+                occupancy_slots.append((slot, interval[0], interval[1]))
+        occupancy_slots.sort(key=lambda item: (item[1], item[2], item[0].id))
+        violating_pairs: list[tuple[int, int]] = []
+        for index, (slot_a, _start_a, end_a) in enumerate(occupancy_slots):
+            for slot_b, start_b, _end_b in occupancy_slots[index + 1 :]:
+                if start_b - end_a >= required:
+                    break
+                if not (_in_window(start_b.date(), state) or _in_window(end_a.date(), state)):
+                    continue
+                violating_pairs.append((slot_a.id, slot_b.id))
+        for member_id in _active_candidate_members(model):
+            for slot_a_id, slot_b_id in violating_pairs:
+                _cpsat_pair_constraint(
+                    model,
+                    model.assigned_expr(slot_a_id, member_id),
+                    model.assigned_expr(slot_b_id, member_id),
+                    left_locked=_is_locked_assignment(model, slot_a_id, member_id),
+                    right_locked=_is_locked_assignment(model, slot_b_id, member_id),
+                    severity=self.severity,
+                    code=self.code,
+                )
+            if self.config.call_out_handling == "ignore":
+                continue
+            for call_start, call_end in _constant_call_out_intervals(model, state, member_id):
+                for slot, slot_start, slot_end in occupancy_slots:
+                    expr = model.assigned_expr(slot.id, member_id)
+                    if expr is None or _is_locked_assignment(model, slot.id, member_id):
+                        continue
+                    if slot_start >= call_end:
+                        gap = slot_start - call_end
+                        touches_window = _in_window(slot_start.date(), state) or _in_window(
+                            call_end.date(), state
+                        )
+                    elif call_start >= slot_end:
+                        gap = call_start - slot_end
+                        touches_window = _in_window(call_start.date(), state) or _in_window(
+                            slot_end.date(), state
+                        )
+                    else:
+                        gap = timedelta(seconds=-1)
+                        touches_window = _in_window(slot_start.date(), state) or _in_window(
+                            call_start.date(), state
+                        )
+                    if gap < required and touches_window:
+                        _cpsat_pair_constraint(
+                            model,
+                            1,
+                            expr,
+                            left_locked=True,
+                            right_locked=False,
+                            severity=self.severity,
+                            code=self.code,
+                        )
+
 
 class RestAfterLongDutyRule:
     def __init__(self, config: WorkTimeRuleRestAfterLongDuty) -> None:
@@ -404,6 +548,7 @@ class RestAfterLongDutyRule:
         self.severity = config.severity
         self.lookback = timedelta(days=2)
         self.roster_lookback = timedelta(days=2)
+        self.cpsat_supported = True
 
     def evaluate(self, state: PlanState) -> list[ValidationWarning]:
         trigger = timedelta(minutes=_hours_to_minutes(self.config.trigger_hours))
@@ -452,6 +597,45 @@ class RestAfterLongDutyRule:
                 )
         return warnings
 
+    def to_cpsat(self, model: object, variables: object, state: PlanState) -> None:
+        del variables
+        if model.phase != "constrain" or self.severity not in ("error", "warning"):
+            return
+        trigger = timedelta(minutes=_hours_to_minutes(self.config.trigger_hours))
+        rest = timedelta(minutes=_hours_to_minutes(self.config.mandatory_rest_hours))
+        timed_slots: list[tuple[RosterSlot, datetime, datetime]] = []
+        for slot in state.slots_by_id.values():
+            interval = _slot_interval(slot)
+            if interval is not None:
+                timed_slots.append((slot, interval[0], interval[1]))
+        timed_slots.sort(key=lambda item: (item[1], item[2], item[0].id))
+        violating_pairs: list[tuple[int, int]] = []
+        seen_pairs: set[tuple[int, int]] = set()
+        for index, (slot_a, start_a, end_a) in enumerate(timed_slots):
+            if end_a - start_a < trigger:
+                continue
+            for slot_b, start_b, _end_b in timed_slots[index + 1 :]:
+                if start_b - end_a >= rest:
+                    break
+                if not (_in_window(start_b.date(), state) or _in_window(end_a.date(), state)):
+                    continue
+                pair = (min(slot_a.id, slot_b.id), max(slot_a.id, slot_b.id))
+                if pair in seen_pairs:
+                    continue
+                seen_pairs.add(pair)
+                violating_pairs.append(pair)
+        for member_id in _active_candidate_members(model):
+            for slot_a_id, slot_b_id in violating_pairs:
+                _cpsat_pair_constraint(
+                    model,
+                    model.assigned_expr(slot_a_id, member_id),
+                    model.assigned_expr(slot_b_id, member_id),
+                    left_locked=_is_locked_assignment(model, slot_a_id, member_id),
+                    right_locked=_is_locked_assignment(model, slot_b_id, member_id),
+                    severity=self.severity,
+                    code=self.code,
+                )
+
 
 def _weekly_average_minutes(state: PlanState, member_id: int, start: date, end: date) -> tuple[int, int, int]:
     total = 0
@@ -466,6 +650,12 @@ def _weekly_average_minutes(state: PlanState, member_id: int, start: date, end: 
     return total, days, average
 
 
+def _max_total_minutes_for_weekly_cap(cap_minutes: int, days: int) -> int:
+    if days <= 0:
+        return 0
+    return ((2 * cap_minutes + 1) * days - 1) // 14
+
+
 class WeeklyAverageCapRule:
     def __init__(self, config: WorkTimeRuleWeeklyAverageCap) -> None:
         self.config = config
@@ -473,6 +663,7 @@ class WeeklyAverageCapRule:
         self.severity = config.severity
         self.lookback = _reference_lookback(config.reference_period_months)
         self.roster_lookback = timedelta(0)
+        self.cpsat_supported = True
 
     def evaluate(self, state: PlanState) -> list[ValidationWarning]:
         cap = _hours_to_minutes(self.config.hours)
@@ -505,6 +696,55 @@ class WeeklyAverageCapRule:
                 )
             )
         return warnings
+
+    def to_cpsat(self, model: object, variables: object, state: PlanState) -> None:
+        del variables
+        if model.phase != "constrain" or self.severity not in ("error", "warning"):
+            return
+        cap = _hours_to_minutes(self.config.hours)
+        period_start = _subtract_months(state.end_date, self.config.reference_period_months)
+        days = (state.end_date - period_start).days + 1
+        max_total = _max_total_minutes_for_weekly_cap(cap, days)
+        for member_id in _active_candidate_members(model):
+            base_minutes = 0
+            day = period_start
+            while day < state.start_date:
+                base_minutes += _daily_statutory_minutes(state, member_id, day)
+                day += timedelta(days=1)
+            free_terms: list[tuple[int, object]] = []
+            day = state.start_date
+            while day <= state.end_date:
+                stored = state.statutory_minutes_by_member_date.get((member_id, day))
+                if stored is not None:
+                    base_minutes += stored
+                else:
+                    for slot in state.slots_by_date.get(day, ()):
+                        expr = model.assigned_expr(slot.id, member_id)
+                        if expr is None:
+                            continue
+                        stat = _slot_statutory_minutes_for_member(state, slot, member_id)
+                        if stat <= 0:
+                            continue
+                        if _is_locked_assignment(model, slot.id, member_id):
+                            base_minutes += stat
+                        else:
+                            free_terms.append((stat, expr))
+                day += timedelta(days=1)
+            if not free_terms:
+                continue
+            free_sum = sum(stat * var for stat, var in free_terms)
+            if self.severity == "error":
+                headroom = max(0, max_total - base_minutes)
+                model.cp_model.Add(free_sum <= headroom)
+                continue
+            max_free = sum(stat for stat, _ in free_terms)
+            max_overflow_minutes = max(0, base_minutes + max_free - max_total)
+            if max_overflow_minutes == 0:
+                continue
+            max_overflow_hours = (max_overflow_minutes + 59) // 60
+            overflow_hours = model.new_int("weekly_avg_ov_h", 0, max_overflow_hours)
+            model.cp_model.Add(60 * overflow_hours >= base_minutes + free_sum - max_total)
+            model.add_penalty(self.code, overflow_hours, model.weights.warning)
 
 
 class OptOutWeeklyCapRule:

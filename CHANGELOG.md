@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-16
+- **Solver Tier B encodings:** Encoded `min_rest_period`, `rest_after_long_duty`, and `weekly_average_cap` via `to_cpsat` in `backend/app/services/rules/statutory.py` (pairwise rest exclusions/penalties including cross-month and call-out handling, plus exact statutory-minute rolling weekly average caps), keeping `documentation_requirement` post-solve and leaving TdL profiles unchanged.
+
 ## 2026-12-15
 - **Native mobile app deferred:** Building and deploying the native Expo member app (#122 to #125; PR #154 closed unmerged) is postponed for now. The mobile-ready foundation remains on `main` for a future mobile extension: bearer device sessions, the `/api/v1/me` member API, the shared `@shift-planner/*` packages, and the mobile-first web member companion.
 

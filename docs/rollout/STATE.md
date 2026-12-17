@@ -15,7 +15,7 @@ Companion documents:
   prompt. `created-issues.json` maps file prefix to GitHub issue number.
 - `docs/rollout/solver-spike-findings.md` — the CP-SAT spike. Issue #75 is built on it.
 
-Last updated: 2026-12-15.
+Last updated: 2026-12-16.
 
 ## What this rollout is
 
@@ -74,8 +74,7 @@ Shipped:
 - Organization holidays: dates an organization treats as a holiday on top of the NRW calendar, used by slot generation, holiday credit, fairness and workload (`#147`); changes re-plan existing unpublished months and keep assignees (`#151`)
 - Day/night wishes and no-gos, wishes only for shifts that run that day, and a no-go for every shift of a day (`#149`)
 - Hot-fix: workload table beside the roster grid, shift-group coverage checked on the slot date with a refusal reason per blocked candidate, and the shift-group page as the only membership editor
-
-In flight: write the Tier B encodings issue (`min_rest_period`, `rest_after_long_duty`, `weekly_average_cap`). The infeasible fixture with `--rng-seed 1` / 2026-10 now leaves `bd24` unstaffable on **2026-10-01** and **2026-10-21** (`eligible_member_ids_for_slot`); the spike note recorded 2026-10-25 as the second hole.
+- CP-SAT roster model, tier B (`#164`): `min_rest_period`, `rest_after_long_duty`, and `weekly_average_cap` encoded via `to_cpsat` in `statutory.py`. The infeasible fixture with `--rng-seed 1` / 2026-10 leaves `bd24` unstaffable on **2026-10-01** and **2026-10-21**. Those two holes are deliberate infeasibility (property requirement plus no-gos and blocking day statuses on the three `facharzt=ja` members). Do not change the seed or the fixture to fill them. Tier B does not move them: the profile uses the TdL preset, and the slots have an empty eligibility mask.
 
 ## Roadmap
 
@@ -83,7 +82,7 @@ In flight: write the Tier B encodings issue (`min_rest_period`, `rest_after_long
 |---|---|---|---|
 | 1 | #74 | SolverRun persistence + async execution | shipped |
 | 2 | #75 | Build the CP-SAT model from the rule layer — **Tier A only** | shipped |
-| 3 | *(to write)* | Tier B encodings: `min_rest_period`, `rest_after_long_duty`, `weekly_average_cap` | write this issue; the ArbZG fixture profile exists |
+| 3 | #164 | Tier B encodings: `min_rest_period`, `rest_after_long_duty`, `weekly_average_cap` | this change |
 | 4 | #76 | Solver controls in the planning workspace and MCP | shipped |
 | 5 | #77 | Shift swap and giveaway requests with legality checks | shipped |
 | 6 | #78 | Swap marketplace UI and planner approval queue | shipped |
