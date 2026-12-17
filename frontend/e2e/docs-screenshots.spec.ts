@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { Page } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import {
   adminAuth,
   desktop,
@@ -90,6 +90,19 @@ test.describe("workbench screenshots", () => {
   });
 });
 
+async function publishedHistoryPeriodId(request: APIRequestContext): Promise<number> {
+  const response = await request.get("/api/v1/planning-periods");
+  if (!response.ok()) {
+    throw new Error(`Planning periods failed: ${response.status()}`);
+  }
+  const periods = (await response.json()) as { id: number; year: number; month: number }[];
+  const period = periods.find((row) => row.year === 2026 && row.month === 9);
+  if (!period) {
+    throw new Error("Published history period 2026-09 was not found");
+  }
+  return period.id;
+}
+
 test.describe("member companion screenshots", () => {
   test.use({ storageState: memberAuth, viewport: memberViewport });
 
@@ -100,5 +113,60 @@ test.describe("member companion screenshots", () => {
     await expect(page.getByRole("heading", { name: "My home" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Upcoming shifts" })).toBeVisible();
     await page.screenshot({ path: assetPath("member-home") });
+  });
+
+  test("captures member wishes and day editor", async ({ page, request }) => {
+    const target = await planningTarget(request);
+    await page.goto(`/my-planning?period=${target.periodId}&shiftGroup=${target.shiftGroupId}`);
+    await ensureEnglishLocale(page);
+    await expect(page.getByRole("heading", { name: "My planning" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Requests" })).toBeVisible();
+    await page.screenshot({ path: assetPath("member-wishes") });
+
+    await page.getByRole("button", { name: "Edit day" }).first().click();
+    await expect(page.getByRole("heading", { name: "Edit day" })).toBeVisible();
+    await page.screenshot({ path: assetPath("member-wishes-day-sheet") });
+  });
+
+  test("captures member roster, shifts, swaps, and duty activity", async ({ page, request }) => {
+    const target = await planningTarget(request);
+    const historyId = await publishedHistoryPeriodId(request);
+
+    await page.goto(`/my-planning?tab=roster&period=${historyId}&shiftGroup=${target.shiftGroupId}`);
+    await ensureEnglishLocale(page);
+    await expect(page.getByRole("heading", { name: "Final roster" })).toBeVisible();
+    await page.screenshot({ path: assetPath("member-roster") });
+
+    await page.goto(`/my-planning?tab=shifts&period=${historyId}&shiftGroup=${target.shiftGroupId}`);
+    await ensureEnglishLocale(page);
+    await expect(page.getByRole("heading", { name: "My shifts" })).toBeVisible();
+    await page.getByRole("button", { name: "Export" }).click();
+    await expect(page.getByRole("link", { name: "All my shifts (.ics)" })).toBeVisible();
+    await page.screenshot({ path: assetPath("member-my-shifts-ics") });
+    await page.getByRole("button", { name: "Close" }).click();
+
+    const dutyButton = page.getByRole("button", { name: "Save activity" }).first();
+    await dutyButton.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: assetPath("member-duty-activity") });
+
+    const swapHeading = page.getByRole("heading", { name: "Swap marketplace" }).first();
+    await swapHeading.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: assetPath("member-swaps") });
+  });
+
+  test("captures member hours ledger", async ({ page, request }) => {
+    const target = await planningTarget(request);
+    const historyId = await publishedHistoryPeriodId(request);
+    await page.goto(`/my-hours?period=${historyId}&shiftGroup=${target.shiftGroupId}`);
+    await ensureEnglishLocale(page);
+    await expect(page.getByRole("heading", { name: "My hours" })).toBeVisible();
+    await page.screenshot({ path: assetPath("member-hours") });
+  });
+
+  test("captures member profile", async ({ page }) => {
+    await page.goto("/profile");
+    await ensureEnglishLocale(page);
+    await expect(page.getByRole("heading", { name: "My profile" })).toBeVisible();
+    await page.screenshot({ path: assetPath("member-profile") });
   });
 });

@@ -40,7 +40,12 @@ If your account has both planning and team-member capabilities, open the account
 This guide is organized into five parts that are being added incrementally:
 
 1. **[Account, Sign-In & Onboarding](./01-getting-started.md):** Sign-in, registration, onboarding, applicant waiting state, invites vs. join requests, and multi-organization accounts.
-2. **Member Area:** Member home (`/my`), wishes & roster (`/my-planning`), calendar export, shift swaps, duty activity, My hours (`/my-hours`), and profile (`/profile`).
+2. **Member Area:**
+   - [Member Home](./02-member-home.md) (`/my`)
+   - [Wishes, Roster & Calendar Export](./03-member-wishes-and-roster.md) (`/my-planning`)
+   - [Shift Swaps & Giveaways](./04-member-swaps.md) (`/my-planning?tab=shifts`)
+   - [Duty Activity & My Hours](./05-member-duty-activity-and-hours.md) (`/my-planning`, `/my-hours`)
+   - [My Profile & Recurring Patterns](./06-member-profile.md) (`/profile`)
 3. **Planner Workbench:** Layout & keyboard shortcuts, Requests matrix, Final roster & change sets, solver, Analysis (Conflict summary, Compliance report, Fairness, Shift swaps), and Hours ledger (`/hours`).
 4. **Administration:** Team management, contracts, working-time rules, duty-activity governance, shift groups, shift types, and organization holidays.
 5. **[Settings, Shortcuts & Troubleshooting](./13-settings-and-troubleshooting.md):** Language, organizations, signed-in devices, password change, account deletion, keyboard shortcut reference, and FAQ.
