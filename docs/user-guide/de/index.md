@@ -39,8 +39,8 @@ Wenn Ihr Konto sowohl Planungs- als auch Teammitglied-Rechte hat, wechseln Sie j
 
 Dieses Handbuch wird schrittweise um die folgenden Kapitel erweitert:
 
-1. **Einstieg & Konto:** Anmeldung, Registrierung, Onboarding, mehrere Organisationen und Einstellungen.
+1. **[Konto, Anmeldung & Onboarding](./01-getting-started.md):** Anmeldung, Registrierung, Onboarding, Wartestatus, Einladungen vs. Beitrittsanfragen und mehrere Organisationen.
 2. **Mitgliederbereich:** Startseite (`/my`), Wünsche & Dienstplan (`/my-planning`), Kalender-Export, Diensttausch, Diensttätigkeit, Meine Stunden (`/my-hours`) und Profil (`/profile`).
 3. **Planungsbereich:** Oberfläche & Tastenkürzel, Wünsche-Matrix, Finaler Dienstplan & Änderungssätze, Solver, Analyse (Konfliktübersicht, Arbeitszeit-Bericht, Fairness, Diensttausch) und Stundenkonto (`/hours`).
 4. **Administration:** Teamverwaltung, Verträge, Arbeitszeitregeln, Datenschutz für Diensttätigkeit, Dienstgruppen, Dienstarten und Klinikfeiertage.
-5. **Einstellungen & Fehlerbehebung:** Passwortwechsel, angemeldete Geräte, Tastenkürzel-Referenz und häufige Fragen.
+5. **[Einstellungen, Tastenkürzel & Fehlerbehebung](./13-settings-and-troubleshooting.md):** Sprache, Organisationen, angemeldete Geräte, Passwortwechsel, Kontolöschung, Tastenkürzel-Referenz und häufige Fragen.

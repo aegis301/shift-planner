@@ -362,12 +362,10 @@ def _ensure_secondary_organization(db: Session, *, password: str) -> int:
         db.flush()
     _upsert_user(
         db,
-        organization_id=org.id,
         email=E2E_ADMIN_EMAIL,
         password=password,
+        organization_id=org.id,
         role=ROLE_ADMIN,
-        first_name="E2E",
-        last_name="Admin",
     )
     db.commit()
     return org.id
