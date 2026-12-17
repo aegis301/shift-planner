@@ -4,6 +4,7 @@ const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:18130";
 
 export default defineConfig({
   testDir: "./e2e",
+  testIgnore: ["**/docs-screenshots.spec.ts"],
   globalSetup: "./e2e/global-setup.ts",
   fullyParallel: false,
   workers: 1,

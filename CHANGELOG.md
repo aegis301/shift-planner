@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-17
+- **User documentation foundation:** Added the bilingual user guide skeleton under `docs/user-guide/{de,en}/` (`README.md`, `GLOSSARY.md` aligned with `packages/i18n/{de,en}.json`, and `de/index.md` / `en/index.md`), the zero-dependency `scripts/check-user-docs.mjs` checker (`npm run docs:check`, wired into CI), the idempotent `backend/app/scripts/seed_docs.py` wrapper over `seed_e2e`, and the Playwright English screenshot harness (`frontend/playwright.docs.config.ts`, `frontend/e2e/docs-screenshots.spec.ts`, `npm run docs:screenshots`) capturing shared screenshots in `docs/user-guide/assets/`.
 - **Planning workflow e2e test:** Added `frontend/e2e/planning-workflow.spec.ts` covering the primary `/planning` planner workflow end-to-end: `?shiftGroup=` URL selection, planning period switching, Wishes grid and inspector, Roster slot inspection/assignment/clear, inline validation summary (`Konfliktübersicht`) and finding selection, and all Analysis tab panels (Fairness, shift swaps, solver, and compliance report).
 
 ## 2026-12-16

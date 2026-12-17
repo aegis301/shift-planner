@@ -11,6 +11,8 @@
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspace frontend",
     "api:generate": "npm run api:generate --workspace @shift-planner/api-client",
-    "api:check": "npm run api:check --workspace @shift-planner/api-client"
+    "api:check": "npm run api:check --workspace @shift-planner/api-client",
+    "docs:check": "node scripts/check-user-docs.mjs",
+    "docs:screenshots": "npm run docs:screenshots --workspace frontend"
   }
 }

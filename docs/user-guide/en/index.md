@@ -1,0 +1,38 @@
+# Shift Planner — Overview & Roles
+
+[Deutsche Version](../de/index.md) · [Terminology Glossary (DE ↔ EN)](../GLOSSARY.md)
+
+Shift Planner is a shift-planning tool for healthcare teams. It combines monthly wishes and roster matrices with statutory working-time rules (ArbZG and TV-Ärzte), rolling 12-month fairness accounts, automatic roster generation (CP-SAT solver), shift swaps, and a dual-valuation hours ledger.
+
+## Roles and Capabilities
+
+Every person signs in with a global email account (`Account`) and can hold memberships in one or more organizations. Within an organization, your role determines what you can do:
+
+| Role | Typical responsibilities | Default landing page |
+|---|---|---|
+| **Administrator** (`admin`) | Manages team members, contracts, employment periods, working-time rules, shift groups, shift types, organization holidays, and creating or deleting planning months. | `/` (Dashboard) |
+| **Planner** (`planner`) | Plans existing months within assigned shift groups: Requests matrix, Final roster, plan lifecycle (`Draft` → `Preliminary` → `Published`), solver, Analysis, Fairness, Compliance report, swap approvals, and Hours ledger. | `/` or `/planning` |
+| **Team member** (`team_member`) | Submits wishes, no-gos, and day statuses, reads preliminary and published rosters, offers or claims shift swaps, logs duty activity, and reviews personal hours. | `/my` |
+| **Applicant** (`applicant`) | Has requested to join an existing organization and is waiting for an administrator to approve the join request. | `/pending-onboarding` |
+
+One person can hold overlapping capabilities — for example, a **Planner** or **Administrator** whose login is also linked to a team-member profile. That user has access to both the **Workbench** and the **Member area**.
+
+## Workbench vs. Member Area
+
+Shift Planner separates its interface by workflow rather than squeezing every screen into one responsive layout:
+
+- **Workbench (desktop-first):** Designed at `1440 px` wide and supported down to `1024 px`. Provides compact grids, resizable panes, a persistent right-hand inspector, keyboard navigation, and a command palette (`Ctrl/Cmd+K`). Covers `/`, `/planning`, `/hours`, and `/organization/*`.
+- **Member area (mobile-first):** Designed at `375 px` wide with touch-friendly controls and a bottom navigation bar. Covers `/my`, `/my-planning`, `/my-hours`, and `/profile`.
+- **Shared pages:** Sign-in (`/login`), registration (`/register`), onboarding (`/onboarding`), and settings (`/settings`) work at every screen width.
+
+If your account has both planning and team-member capabilities, open the account menu in the top-right corner at any time to switch between **Workbench** and **Member area**.
+
+## Guide Structure
+
+This guide is organized into five parts that are being added incrementally:
+
+1. **Getting Started & Account:** Sign-in, registration, onboarding, multi-organization accounts, and settings.
+2. **Member Area:** Member home (`/my`), wishes & roster (`/my-planning`), calendar export, shift swaps, duty activity, My hours (`/my-hours`), and profile (`/profile`).
+3. **Planner Workbench:** Layout & keyboard shortcuts, Requests matrix, Final roster & change sets, solver, Analysis (Conflict summary, Compliance report, Fairness, Shift swaps), and Hours ledger (`/hours`).
+4. **Administration:** Team management, contracts, working-time rules, duty-activity governance, shift groups, shift types, and organization holidays.
+5. **Settings & Troubleshooting:** Password changes, signed-in devices, keyboard shortcut reference, and FAQ.

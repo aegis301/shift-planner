@@ -12,7 +12,8 @@
     "api:check": "npm run api:check --workspace @shift-planner/api-client",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "docs:screenshots": "playwright test --config=playwright.docs.config.ts"
   },
   "dependencies": {
     "@radix-ui/react-alert-dialog": "^1.1.23",
