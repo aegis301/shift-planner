@@ -13,9 +13,9 @@ On `/my`, the most important items for your current schedule appear at a glance:
 - **Upcoming shifts:** Lists your next five assigned duties with date, shift template, and time range in your organization's time zone.
 - **My hours:** A direct link at the bottom opens your personal hours ledger (`/my-hours`).
 
-![Member home on a phone showing upcoming shifts and the bottom navigation bar](../assets/member-home.png)
+![Member home on a phone with the Upcoming shifts section and the bottom navigation bar](../assets/member-home.png)
 
-*Member home (`/my`) on a phone.*
+*Member home (`/my`) on a phone. The screenshot shows the empty state “No upcoming shifts in the next few weeks,” because the test data has no duties after the current date.*
 
 ## Shift-Group Selector
 

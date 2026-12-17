@@ -123,13 +123,8 @@ test.describe("member companion screenshots", () => {
     await expect(page.getByRole("heading", { name: "Requests" })).toBeVisible();
     await page.screenshot({ path: assetPath("member-wishes") });
 
-    const firstDayButton = page.locator("section button").filter({ hasText: /2026-10-01|Thu|01\.10/i }).first();
-    if (await firstDayButton.isVisible()) {
-      await firstDayButton.click();
-    } else {
-      await page.locator("section").getByRole("button").first().click();
-    }
-    await page.waitForTimeout(300);
+    await page.getByRole("button", { name: "Edit day" }).first().click();
+    await expect(page.getByRole("heading", { name: "Edit day" })).toBeVisible();
     await page.screenshot({ path: assetPath("member-wishes-day-sheet") });
   });
 

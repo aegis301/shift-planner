@@ -13,9 +13,9 @@ Auf `/my` sehen Sie die wichtigsten Informationen für den aktuellen Planungssta
 - **Nächste Dienste:** Zeigt Ihre nächsten fünf anstehenden Dienste mit Datum, Dienstart und Zeitraum in der Zeitzone Ihrer Organisation.
 - **Meine Stunden:** Am unteren Ende der Seite führt ein Direktlink zu Ihrem persönlichen Stundenkonto (`/my-hours`).
 
-![Mitglieder-Startseite auf dem Smartphone mit nächsten Diensten und unterer Navigationsleiste (Screenshot in englischer Oberfläche)](../assets/member-home.png)
+![Mitglieder-Startseite auf dem Smartphone mit Abschnitt „Nächste Dienste“ und unterer Navigationsleiste (Screenshot in englischer Oberfläche)](../assets/member-home.png)
 
-*Die Mitglieder-Startseite (`/my`) auf dem Smartphone. Der Screenshot zeigt die englische Oberfläche; die deutschen Bezeichnungen entsprechen dem Glossar.*
+*Die Mitglieder-Startseite (`/my`) auf dem Smartphone. Der Screenshot zeigt den Leerzustand „Keine anstehenden Schichten in den nächsten Wochen“, weil die Testdaten für das aktuelle Datum keine kommenden Dienste enthalten. Er zeigt die englische Oberfläche.*
 
 ## Dienstgruppen-Auswahl
 

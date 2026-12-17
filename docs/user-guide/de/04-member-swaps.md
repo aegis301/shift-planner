@@ -13,18 +13,18 @@ Shift Planner unterstützt zwei Abläufe:
 | **Dienstabgabe (Giveaway)** | `offen` → `beansprucht` → `freigegeben` → `angewendet` | Sie bieten einen Dienst allen berechtigten Mitgliedern der Dienstgruppe an. Wer zuerst übernimmt, reserviert den Dienst atomar (es kann immer nur eine Person übernehmen). |
 | **Direkter 1:1-Tausch** | `gezielt` → `angenommen` → `freigegeben` → `angewendet` | Sie wählen eine bestimmte Kollegin bzw. einen bestimmten Kollegen und bieten Ihren Dienst gegen einen ihrer Dienste an. Nach deren Annahme geht der Tausch in die Planer-Freigabe. |
 
-Solange ein Tausch noch nicht angewendet wurde, können Sie eigene Angebote jederzeit **zurückziehen**. Nach der Planer-Freigabe und Anwendung wird der Dienstplan aktualisiert und eine neue Planversion (`swap_apply`) gespeichert — auch wenn die Dienstgruppe bereits **veröffentlicht** ist.
+Im Dialog **Dienst anbieten** wählen Sie zwischen **Abgabe (Pool)** und **Direktvorschlag** an einen benannten Kollegen. Solange ein Tausch noch nicht angewendet wurde, können Sie eigene Angebote jederzeit **zurückziehen**. Nach der Planer-Freigabe und Anwendung wird der Dienstplan aktualisiert und eine neue Planversion (`swap_apply`) gespeichert — auch wenn die Dienstgruppe bereits **veröffentlicht** ist.
 
 ![Diensttausch-Marktplatz im Mitgliederbereich mit offenen Abgaben und eigenen Tauschanfragen (Screenshot in englischer Oberfläche)](../assets/member-swaps.png)
 
-*Der Diensttausch-Marktplatz auf `/my-planning?tab=shifts`. Der Screenshot zeigt die englische Oberfläche; die deutschen Bezeichnungen entsprechen dem Glossar.*
+*Der Tauschmarkt auf `/my-planning?tab=shifts` mit offenen Abgaben und den Schaltflächen **Übernehmen**, **Ablehnen** und **Zurückziehen**. Der Screenshot zeigt die englische Oberfläche; die deutschen Bezeichnungen entsprechen dem Glossar.*
 
 ## Voraussetzungen und Hinweise
 
 Nicht jeder Dienst kann jederzeit angeboten werden. Wenn ein Angebot nicht möglich ist, zeigt die Oberfläche den genauen Grund:
 
 - **Plan noch im Entwurf:** Solange der Planungsstatus der Dienstgruppe **Entwurf** ist, bleiben die Angebot-Schaltflächen sichtbar, aber deaktiviert. Erst ab **Vorläufig** oder **Veröffentlicht** sind Tauschangebote möglich.
-- **Vergangener Dienst:** Bereits vergangene Dienste können nicht mehr angeboten werden.
+- **Vergangener Dienst:** Vergangene Dienste werden im Tauschmarkt nicht angezeigt und können daher nicht angeboten werden.
 - **Fehlende Dienstgruppe oder unverknüpftes Konto:** Wählen Sie eine Dienstgruppe aus. Falls Ihr Login noch nicht mit einem Teammitglied-Profil verknüpft ist, wenden Sie sich an einen Administrator.
 
 ## Zulässigkeit und Prüfregeln

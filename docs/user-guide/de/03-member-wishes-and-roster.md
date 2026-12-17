@@ -2,26 +2,28 @@
 
 [English version](../en/03-member-wishes-and-roster.md) · [Übersicht & Rollen](./index.md) · [Begriffsglossar (DE ↔ EN)](../GLOSSARY.md)
 
-Unter **Meine Planung** (`/my-planning`) pflegen Sie Ihre monatlichen Wünsche, lesen den Dienstplan Ihrer Dienstgruppe und exportieren Ihre Schichten als Kalender-Feed oder `.ics`-Datei.
+Unter **Meine Planung** (`/my-planning`) tragen Sie Ihre Wünsche für einen Planungsmonat ein, lesen den Dienstplan Ihrer Dienstgruppe und exportieren Ihre Dienste als Kalenderdatei.
 
-Wählen Sie oben zunächst **Planungszeitraum** und **Dienstgruppe**. Darunter wechseln Sie zwischen den drei Tabs **Wünsche**, **Finaler Dienstplan** und **Meine Schichten**.
+Oben wählen Sie den **Planungsmonat** und die **Dienstgruppe**. Darunter stehen drei Tabs: **Wünsche**, **Finaler Dienstplan** und **Meine Schichten**. Auf dem Smartphone erreichen Sie dieselben Bereiche über die untere Navigationsleiste; dort heißt der erste Bereich ebenfalls „Wünsche“.
 
 ## Wünsche eintragen (Tab „Wünsche“)
 
-Im Tab **Wünsche** sehen Sie Ihre eigene Spalte für alle Tage des gewählten Monats sowie die Legende der in Ihrer Organisation definierten **Tagesstatus** (standardmäßig zum Beispiel *Urlaub*, *Forschung*, *Lehre*, *Frei*).
+Der Tab zeigt zuerst die Legende der Tagesstatus Ihrer Organisation (Beispiele: Urlaub, Forschung, Lehre, Frei). Darunter gibt es den Abschnitt **Tagesstatus für Zeitraum** und für jeden Tag eine Karte mit dem Datum und der Schaltfläche **Tag bearbeiten**.
 
-- **Tagesstatus und Tageskommentar:** Tippen Sie auf einen Tag, um den Tages-Editor zu öffnen. Wählen Sie einen Tagesstatus und ergänzen Sie bei Bedarf einen Kommentar für die Planer. Ein Status mit Planungs-Sperre blockiert eine Diensteinteilung an jedem Kalendertag, den ein Dienst überlappt.
-- **Zeitraum auf einmal füllen:** Mit der Intervall-Leiste oberhalb der Tabs tragen Sie einen Tagesstatus für einen zusammenhängenden Datumsbereich (Start- bis Enddatum) in einem Schritt ein.
-- **Monatsnotiz:** Zusätzlich zu Tageskommentaren können Sie eine allgemeine Notiz für den gesamten Monat hinterlegen.
-- **Dienstwünsche und No-Gos:** Für jede Dienstart, die an diesem Tag tatsächlich einen Slot erzeugt, können Sie einen **Wunsch** oder ein **No-Go** setzen. Läuft eine Dienstart an diesem Tag sowohl als Tag- als auch als Nachtdienst (ab `14:00` Ortszeit oder über Nacht), wählen Sie gezielt das Band (**Tag** oder **Nacht**). Mit der Auswahl **Jeder Dienst** setzen Sie ein No-Go für alle Dienstarten dieses Tages auf einmal.
+- **Einen Zeitraum auf einmal eintragen:** Im Abschnitt **Tagesstatus für Zeitraum** wählen Sie **Von** und **Bis**, einen **Tagesstatus** und optional einen **Kommentar**. Der Tagesstatus gilt für jeden Tag im Zeitraum. Ein Bestätigungsdialog erscheint, bevor bereits gesetzte Tagesstatus überschrieben werden.
+- **Einen einzelnen Tag bearbeiten:** Tippen Sie auf **Tag bearbeiten**. Im Fenster **Tag bearbeiten** stellen Sie den Tagesstatus ein, setzen Wünsche oder No-Gos für die Dienstarten dieses Tages und schreiben bei Bedarf einen Kommentar.
+- **Tages-Feedback:** Unter jedem Datum steht das Feld **Tages-Feedback** für Rückmeldungen an die Planung.
+- **Monats-Kommentar:** Oberhalb der Matrix steht **Monats-Kommentar** für Anmerkungen zum ganzen Monat.
 
-![Mitglieder-Ansicht „Meine Planung“ im Tab Wünsche auf dem Smartphone (Screenshot in englischer Oberfläche)](../assets/member-wishes.png)
+Läuft eine Dienstart an einem Tag sowohl als Tagdienst als auch als Nachtdienst (Beginn ab 14:00 Uhr oder über Mitternacht), setzen Sie Ihren Wunsch oder No-Go gezielt für das jeweilige Band. Dienstarten, die an diesem Tag keinen Dienst erzeugen, lassen sich nicht auswählen.
+
+![Tab „Wünsche“ auf dem Smartphone mit Legende der Tagesstatus und dem Abschnitt „Tagesstatus für Zeitraum“ (Screenshot in englischer Oberfläche)](../assets/member-wishes.png)
 
 *Der Tab **Wünsche** auf `/my-planning`. Der Screenshot zeigt die englische Oberfläche; die deutschen Bezeichnungen entsprechen dem Glossar.*
 
-![Geöffneter Tages-Editor zum Setzen von Tagesstatus, Kommentar und Dienstwünschen/No-Gos (Screenshot in englischer Oberfläche)](../assets/member-wishes-day-sheet.png)
+![Geöffnetes Fenster „Tag bearbeiten“ mit Tagesstatus, Kommentar sowie Wunsch- und No-Go-Auswahl (Screenshot in englischer Oberfläche)](../assets/member-wishes-day-sheet.png)
 
-*Der Tages-Editor für einen einzelnen Tag mit Tagesstatus, Kommentar und Wunsch/No-Go-Auswahl.*
+*Das Fenster **Tag bearbeiten** für einen Tag mit Tagesstatus, Kommentar und Wunsch-/No-Go-Auswahl.*
 
 ## Wann Wünsche bearbeitbar sind
 
@@ -30,33 +32,33 @@ Die Bearbeitbarkeit richtet sich nach dem Planungsstatus der gewählten Dienstgr
 | Planungsstatus | Wünsche & Notizen | Finaler Dienstplan |
 |---|---|---|
 | **Entwurf** | Bearbeitbar | Noch nicht sichtbar |
-| **Vorläufig** | Bearbeitbar (Rückmeldung möglich) | Lesbar |
+| **Vorläufig** | Bearbeitbar | Lesbar |
 | **Veröffentlicht** | Schreibgeschützt | Lesbar |
 
-Sobald der Plan für Ihre Dienstgruppe **veröffentlicht** ist, bleiben Ihre Einträge sichtbar, können aber nicht mehr geändert werden.
+Ist der Plan Ihrer Dienstgruppe **veröffentlicht**, bleiben Ihre Einträge sichtbar, lassen sich aber nicht mehr ändern. Ändern lässt sich das nur, wenn die Planung den Monat wieder auf **Vorläufig** setzt.
 
 ## Dienstplan lesen (Tab „Finaler Dienstplan“)
 
-Im Tab **Finaler Dienstplan** (`/my-planning?tab=roster`) sehen Sie den kompletten Dienstplan Ihrer Dienstgruppe, sobald dieser den Status **Vorläufig** oder **Veröffentlicht** erreicht hat.
+Der Tab **Finaler Dienstplan** zeigt den Dienstplan Ihrer Dienstgruppe, sobald der Monat den Status **Vorläufig** oder **Veröffentlicht** hat. Ihre eigenen Zuordnungen sind mit einem farbigen Rahmen hervorgehoben.
 
-- Ihre eigenen Dienste sind farblich hervorgehoben, damit Sie sie schnell erkennen.
-- Im Status **Entwurf** erscheint der Hinweis, dass der Dienstplan noch nicht sichtbar ist.
-- Aus einer eigenen Schichtzelle heraus können Sie bei freigegebenem Status direkt einen Diensttausch anbieten (siehe [Diensttausch & Dienstabgabe](./04-member-swaps.md)).
+Im Status **Entwurf** erscheint stattdessen der Hinweis „Der finale Dienstplan erscheint, sobald der Monat auf vorläufig oder veröffentlicht steht.“
 
-![Tab „Finaler Dienstplan“ im Mitgliederbereich mit hervorgehobenen eigenen Diensten (Screenshot in englischer Oberfläche)](../assets/member-roster.png)
+Aus einer eigenen Dienstzelle können Sie bei geöffnetem Tausch **Tauschen anbieten** wählen. Details finden Sie unter [Diensttausch & Dienstabgabe](./04-member-swaps.md).
 
-*Der Tab **Finaler Dienstplan** (`/my-planning?tab=roster`) im Status „Vorläufig“ oder „Veröffentlicht“.*
+![Tab „Finaler Dienstplan“ mit hervorgehobener eigener Zuordnung (Screenshot in englischer Oberfläche)](../assets/member-roster.png)
 
-## Eigene Schichten und Kalender-Export
+*Der Tab **Finaler Dienstplan** (`/my-planning?tab=roster`). Die eigene Zuordnung ist mit grünem Rahmen markiert.*
 
-Der Tab **Meine Schichten** (`/my-planning?tab=shifts`) listet Ihre anstehenden und vergangenen Dienste des Jahres, die Erfassung der Diensttätigkeit sowie den Diensttausch-Marktplatz.
+## Meine Schichten und Kalender-Export
 
-Über das Download-Symbol rechts neben der Dienstgruppen-Auswahl öffnen Sie den Dialog **Exporte**:
+Der Tab **Meine Schichten** (`/my-planning?tab=shifts`) zeigt Ihre kommenden und vergangenen Dienste, die Erfassung der Diensttätigkeit (siehe [Diensttätigkeit & Meine Stunden](./05-member-duty-activity-and-hours.md)) und den Tauschmarkt (siehe [Diensttausch & Dienstabgabe](./04-member-swaps.md)).
 
-- Shift Planner erzeugt für Ihr Profil einen persönlichen Kalender-Token (`/api/v1/me/calendar.ics?token=...`).
-- Über **Alle meine Schichten (.ics)** laden Sie Ihre sichtbaren Dienste als `.ics`-Datei herunter oder abonnieren den Link direkt in Ihrer Kalender-App.
-- Der Kalender-Feed enthält ausschließlich Dienstart-Namen und Uhrzeiten, keine sensiblen Zusatzdaten.
+Über das Download-Symbol neben der Dienstgruppe öffnen Sie den Dialog **Export** mit der Schaltfläche **Alle meine Schichten (.ics)**:
 
-![Tab „Meine Schichten“ mit Download-Schaltfläche für den persönlichen Kalender-Export (Screenshot in englischer Oberfläche)](../assets/member-my-shifts-ics.png)
+- Der Link listet nur Ihre Dienste.
+- Jedes Öffnen des Dialogs erzeugt einen neuen Link. Ältere Links funktionieren danach nicht mehr.
+- Im Kalender erscheinen nur Namen der Dienstarten und Zeiten.
 
-*Der Tab **Meine Schichten** (`/my-planning?tab=shifts`) und der Kalender-Export über die Download-Schaltfläche.*
+![Tab „Meine Schichten“ mit geöffnetem Dialog „Export“ und der Schaltfläche für den .ics-Download (Screenshot in englischer Oberfläche)](../assets/member-my-shifts-ics.png)
+
+*Der Dialog **Export** auf dem Tab **Meine Schichten** (`/my-planning?tab=shifts`).*

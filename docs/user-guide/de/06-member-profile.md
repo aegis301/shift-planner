@@ -2,44 +2,50 @@
 
 [English version](../en/06-member-profile.md) · [Übersicht & Rollen](./index.md) · [Begriffsglossar (DE ↔ EN)](../GLOSSARY.md)
 
-Unter **Mein Profil** (`/profile`) pflegen Sie Ihre persönlichen Planungsdaten, eigene Eigenschaften und wiederkehrende Planungsmuster, und sehen Ihre Opt-out-Einwilligungen sowie die Zweckbestätigung für Diensttätigkeit.
+Unter **Mein Profil** (`/profile`) pflegen Sie Ihre Angaben als Teammitglied, Ihre Eigenschaften und wiederkehrende Planungsmuster. Außerdem sehen Sie Ihre Opt-out-Einwilligungen und bestätigen den Zweck der Diensttätigkeit.
 
-## Persönliche Angaben und Planungspräferenzen
+## Angaben und Planungswünsche
 
-Im oberen Formular bearbeiten Sie die Angaben Ihres Teammitglied-Profils:
+Im oberen Formular bearbeiten Sie:
 
-- **Vorname und Nachname:** Vollständiger Name, wie er im Mitarbeiterverzeichnis und in Auswahllisten für Administratoren erscheint.
-- **Spitzname (optional, maximal 64 Zeichen):** Wenn gesetzt, zeigen Wünsche-Matrix, Finaler Dienstplan, Validierung, Auslastung und Exporte diesen Namen statt Ihres Nachnamens.
-- **E-Mail und Notizen:** Kontaktadresse und allgemeine Notiz zu Ihrem Profil.
-- **Beschäftigungsumfang:** Wird hier nur lesend angezeigt; datierte Beschäftigungszeiträume werden von Administratoren gepflegt.
-- **Allgemeine Planungspräferenzen:** Freitext, der Planern in jedem Planungsmonat in der Matrix als Hinweis angezeigt wird (z. B. feste Kinderbetreuungszeiten).
+- **Vorname** und **Nachname**.
+- **Spitzname** (optional, höchstens 64 Zeichen): Wenn er gesetzt ist, zeigen Planung, Dienstplan und Exporte ihn statt des Nachnamens an.
+- **E-Mail** und **Notizen**.
+- **Allgemeine Planungswünsche:** Freitext, den Planer in der Matrix sehen. Änderungen speichert das Formular mit **Speichern**.
 
-![Profilseite im Mitgliederbereich mit Name, Spitzname, Präferenzen und weiteren Abschnitten (Screenshot in englischer Oberfläche)](../assets/member-profile.png)
+Der **Beschäftigungsumfang** ist nur lesbar. Er wird über datierte Beschäftigungszeiträume durch die Administration gepflegt.
 
-*Die Profilseite (`/profile`) auf dem Smartphone. Der Screenshot zeigt die englische Oberfläche; die deutschen Bezeichnungen entsprechen dem Glossar.*
+![Profilseite auf dem Smartphone mit Vorname, Nachname, Spitzname und Planungswünschen (Screenshot in englischer Oberfläche)](../assets/member-profile.png)
 
-## Eigene Eigenschaften
+*Die Profilseite (`/profile`) auf dem Smartphone. Der Screenshot zeigt die englische Oberfläche.*
 
-Wenn Ihre Organisation benutzerdefinierte Eigenschaften für Teammitglieder angelegt hat (z. B. Qualifikationen oder Facharztstatus), sehen Sie den Abschnitt **Eigenschaften**.
+## Eigenschaften
 
-- Eigenschaften, die ein Administrator als durch das Teammitglied bearbeitbar freigegeben hat, können Sie hier selbst aktualisieren.
-- Nur-lesbare Eigenschaften werden von Administratoren in der Teamverwaltung gepflegt.
+Der Abschnitt **Eigenschaften** zeigt die benutzerdefinierten Eigenschaften, die Ihre Organisation für Teammitglieder angelegt hat. „Änderungen werden automatisch gespeichert.“
+
+- Eigenschaften, die Sie selbst bearbeiten dürfen, lassen sich hier ändern.
+- Eigenschaften, die nur Administratoren pflegen, sind mit **Nur Admin** gekennzeichnet.
 
 ## Wiederkehrende Planungsmuster
 
-Im Abschnitt **Wiederkehrende Planungsmuster** hinterlegen Sie Regeln, die sich Monat für Monat wiederholen:
+Im Abschnitt **Wiederkehrende Planungsmuster** legen Sie Regeln an, die sich regelmäßig wiederholen. Die Hilfe auf der Seite beschreibt sie so: „Gelten bei der Dienstplan-Zuweisung und in der Prüfung. Sie füllen die Wunschmatrix nicht automatisch aus. Änderungen werden automatisch gespeichert.“
 
-- **Wiederkehrender Wochentags-Status (`recurring_weekday_status`):** Füllt ausgewählte Wochentage automatisch mit einem Tagesstatus in der Wünsche-Matrix (z. B. jeden Mittwoch *Forschung*).
-- **Wochenzyklus (`iso_week_cycle`):** Definiert einen mehrwöchigen Ein-/Aus-Zyklus ab einer Ankerwoche (optional nur für Werktage und mit der Option, Wochenenddienste dennoch zuzulassen). Schreibt auf freien Wochen/Tagen automatisch den hinterlegten Tagesstatus in die Wünsche-Matrix und kann — je nach Organisationsrichtlinie — als Hinweis, Warnung oder Fehler bei der Dienstplan-Prüfung wirken.
-- **Zeitfenster vermeiden (`avoid_time_window`):** Hinterlegt ein oder mehrere Zeitfenster (z. B. frühe Übergaben), die bei der Dienstplan-Prüfung immer nur als **Info**-Hinweis erscheinen und keinen Dienst blockieren.
+Es gibt folgende Mustertypen:
 
-## Opt-out-Einwilligungen (nur lesend)
+- **Zeitfenster meiden:** Ein oder mehrere Zeitfenster, etwa frühe Übergaben. Diese erscheinen als Hinweis, blockieren aber keinen Dienst.
+- **Feste freie Wochentage:** Bestimmte Wochentage bleiben frei.
+- **ISO-Wochen-Zyklus:** Ein mehrwöchiger Wechsel aus Wochen mit und ohne Dienst, mit der Option **Wochenend-Dienste in Aus-Wochen erlauben**.
 
-Der Abschnitt **Opt-out-Einwilligungen** zeigt Ihre datierten Arbeitszeit-Opt-out-Erklärungen, wie sie von Administratoren erfasst wurden.
+Mit **Muster hinzufügen** legen Sie ein neues Muster an. Jedes Muster lässt sich auf- und zuklappen, aktivieren oder entfernen.
 
-- Einwilligungen sind unveränderliche Einträge mit Gültigkeitszeitraum und Wochenstunden-Obergrenze.
-- Änderungen oder Widerrufe erfolgen über einen Administrator; bereits veröffentlichte Planversionen werden bei einem Widerruf nicht rückwirkend umgeschrieben.
+## Arbeitszeit-Opt-out
+
+Der Abschnitt **Arbeitszeit-Opt-out** zeigt Ihre Einwilligungen für eine erweiterte wöchentliche Arbeitszeit. Die Ansicht ist nur lesbar. Jede Einwilligung zeigt **Stufe**, **Gültig ab**, **Dokumentenreferenz** und gegebenenfalls **Gültig bis** (oder „unbefristet“) bzw. den Widerruf.
+
+- „Bestehende Einträge werden nicht geändert. Für eine Korrektur einen neuen Datensatz anlegen.“ Die Administration erfasst Änderungen.
+- Bei einem Widerruf listet der Abschnitt **Betroffene veröffentlichte Pläne (nicht automatisch geändert)** auf. Veröffentlichte Pläne werden nicht rückwirkend geändert.
+- Ohne Einwilligung steht dort „Keine Einwilligung hinterlegt.“
 
 ## Zweck der Diensttätigkeit
 
-Im Abschnitt **Zweck der Diensttätigkeit** lesen Sie die Zweckbestimmung Ihrer Organisation für die Erfassung von Diensttätigkeits-Episoden und bestätigen sie einmalig mit **Zweck zur Kenntnis genommen**. Erst nach dieser Bestätigung ist die Erfassung von Diensttätigkeit auf `/my-planning` freigeschaltet.
+Im Abschnitt **Zweck der Diensttätigkeit** lesen Sie den Zweck, den Ihre Organisation hinterlegt hat, und bestätigen ihn mit **Zweck zur Kenntnis genommen**. Erst danach können Sie Diensttätigkeit erfassen (siehe [Diensttätigkeit & Meine Stunden](./05-member-duty-activity-and-hours.md)).

@@ -13,18 +13,18 @@ Shift Planner supports two swap workflows:
 | **Giveaway** | `open` → `claimed` → `approved` → `applied` | Offer a duty to all eligible members of the shift group. Claiming is atomic, so if two colleagues tap at the same time, only one claim succeeds. |
 | **Direct 1:1 exchange** | `targeted` → `accepted` → `approved` → `applied` | Pick a specific colleague and offer your duty in exchange for one of theirs. Once they accept, the request moves to planner approval. |
 
-You can **withdraw** your own request before it is applied. When a planner approves and applies a swap, the roster is updated and a new immutable plan version (`swap_apply`) is recorded — even if the shift group is already **Published**.
+In the **Offer a duty** dialog, choose **Giveaway (pool)** or **Direct proposal** to a named teammate. You can **withdraw** your own request before it is applied. When a planner approves and applies a swap, the roster is updated and a new immutable plan version (`swap_apply`) is recorded — even if the shift group is already **Published**.
 
 ![Shift-swap marketplace in the Member area showing open giveaways and own swap requests](../assets/member-swaps.png)
 
-*The shift-swap marketplace on `/my-planning?tab=shifts`.*
+*The **Swap marketplace** on `/my-planning?tab=shifts`, with open giveaways and the **Claim**, **Decline**, and **Withdraw** buttons.*
 
 ## Offer Restrictions and Status Notices
 
 Not every duty can be offered at every moment. When offering is unavailable, the interface names the exact reason:
 
 - **Plan still in Draft:** While the shift group is in **Draft** status, offer buttons remain visible but disabled. Swaps open once the plan is **Preliminary** or **Published**.
-- **Past shift:** Duties whose date is in the past cannot be offered.
+- **Past shift:** Past duties are not listed, so they cannot be offered.
 - **Missing shift group or unlinked account:** Select a shift group first. If your login is not yet linked to a team-member profile, contact an administrator.
 
 ## Eligibility and Legality Checks
