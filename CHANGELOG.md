@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-17
+- **Planning workflow e2e test:** Added `frontend/e2e/planning-workflow.spec.ts` covering the primary `/planning` planner workflow end-to-end: `?shiftGroup=` URL selection, planning period switching, Wishes grid and inspector, Roster slot inspection/assignment/clear, inline validation summary (`Konfliktübersicht`) and finding selection, and all Analysis tab panels (Fairness, shift swaps, solver, and compliance report).
+
 ## 2026-12-16
 - **Solver Tier B encodings:** Encoded `min_rest_period`, `rest_after_long_duty`, and `weekly_average_cap` via `to_cpsat` in `backend/app/services/rules/statutory.py` (pairwise rest exclusions/penalties including cross-month and call-out handling, plus exact statutory-minute rolling weekly average caps), keeping `documentation_requirement` post-solve and leaving TdL profiles unchanged.
 
