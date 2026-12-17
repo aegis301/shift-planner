@@ -74,6 +74,8 @@ jobs:
         run: npm run typecheck
       - name: Unit tests
         run: npm run test
+      - name: Check user documentation
+        run: npm run docs:check
       - name: Build
         env:
           NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
@@ -171,6 +173,31 @@ jobs:
             -e CI=true \
             mcr.microsoft.com/playwright:v1.63.0-noble \
             npx playwright test
+      - name: Seed docs overlay
+        env:
+          E2E_SEED_PASSWORD: ci-e2e-password
+        run: docker compose exec -T -e E2E_SEED_PASSWORD backend python -m app.scripts.seed_docs
+      - name: Capture docs screenshots
+        env:
+          E2E_SEED_PASSWORD: ci-e2e-password
+        run: |
+          docker run --rm --network host \
+            -v "${GITHUB_WORKSPACE}:/work" \
+            -w /work/frontend \
+            -e E2E_BASE_URL=http://localhost:18130 \
+            -e E2E_API_URL=http://localhost:18180 \
+            -e E2E_SEED_PASSWORD \
+            -e PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+            -e CI=true \
+            mcr.microsoft.com/playwright:v1.63.0-noble \
+            npx playwright test --config=playwright.docs.config.ts
+      - name: Upload docs screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-screenshots
+          path: docs/user-guide/assets/*.png
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v4

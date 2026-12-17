@@ -2,6 +2,8 @@
 
 AI-first shift planning for healthcare teams, built with FastAPI, Next.js, Postgres, Docker Compose, and FastMCP.
 
+- **User Guide (DE / EN):** [docs/user-guide/README.md](docs/user-guide/README.md) ([Deutsch](docs/user-guide/de/index.md) · [English](docs/user-guide/en/index.md) · [Glossary](docs/user-guide/GLOSSARY.md))
+
 ## Current Scope
 
 The MVP supports **organizations** as the tenancy boundary: users, **`TeamMember`** profiles, shift groups, shift templates, and planning periods belong to an `organization_id` (default org `1` via `DEFAULT_ORGANIZATION_ID` in settings). Each organization has a globally unique **`slug`** (public code, e.g. `default`) used for join-by-code flows, **`POST /api/v1/auth/me/active-organization`**, and similar—**not** on the public **`/login`** form. **Self-service registration** begins with an **`Account`** and **`/onboarding`** (or legacy one-shot register endpoints): create a new org (founding **admin**) or join an existing org as an **applicant** until an admin approves a **join request** by creating a new `TeamMember` row or linking an existing unlinked `TeamMember`. An **admin** (`User.role` `admin`) manages team members, shift groups, templates, creates and deletes planning months, publish workflow, validation, and exports. A **planner** (`User.role` `planner`) uses the same planning UI for months that already exist: matrix, roster, publish, unpublish, regenerate roster, validation, and exports, scoped to shift groups linked in `user_shift_groups`. Planners see a **read-only team member list** (served by `/api/v1/team-members`) filtered to people who share at least one of those shift groups. The same person can be admin, planner, and linked team member in one org (capabilities on `GET /api/v1/auth/me` drive the shell). **`team_member`**-role accounts (`User.role` `team_member`, or planner/admin with a linked `TeamMember`) use `/my-planning` for wishes and no-gos, `/profile` for self-service fields, and read-only published roster for their shift groups. Two matrix surfaces: wishes (days × team members) and final roster (days × generated slots). Shift template categories are `Bereitschaftsdienst`/on-call, `Rufdienst`/stand-by, `Spätdienst`/late, and `Andere`/other.
@@ -84,6 +86,7 @@ npm run test
 npm run build
 npm run api:generate
 npm run api:check
+npm run docs:check
 ```
 
 `npm ci` uses the root `package-lock.json`. `npm run test` runs Vitest in the frontend and in each package. `npm run test:watch` in `frontend/` keeps the web tests running. Regenerating the lockfile needs npm 11; npm 10 can `npm ci` that lockfile but its installer crashes while resolving Vitest peers.
@@ -111,6 +114,14 @@ E2E_SEED_PASSWORD=local-e2e-password npm run test:e2e
 ```
 
 `npm run test:e2e` does not download browsers. In the cloud dev container Chromium is already at `/opt/pw-browsers`; set `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers` there instead of running `playwright install`.
+
+To validate the bilingual user guide (`docs/user-guide/{de,en}/`) and regenerate its shared English screenshots (`docs/user-guide/assets/`):
+
+```bash
+npm run docs:check
+docker compose exec -e E2E_SEED_PASSWORD=local-e2e-password backend python -m app.scripts.seed_docs
+E2E_SEED_PASSWORD=local-e2e-password npm run docs:screenshots
+```
 
 CI runs the same browser inside `mcr.microsoft.com/playwright:v1.63.0-noble` (host network, so it reaches Compose on `localhost`). On a Mac the container reaches the published ports through `host.docker.internal`. The Next dev server only serves page scripts for hosts listed in `ALLOWED_DEV_ORIGINS`. The Compose default and `.env.example` include `localhost` and `host.docker.internal`; a local `.env` that sets `ALLOWED_DEV_ORIGINS` has to list `host.docker.internal` as well. A failed run still uploads the page screenshot and the Playwright trace.
 

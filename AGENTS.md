@@ -222,6 +222,7 @@ Keep these files current:
 - `PLAN.md`: current next steps and roadmap.
 - `BRAINSTORM.md`: unstructured ideas.
 - `AGENTS.md`: project instructions and architectural decisions.
+- `docs/user-guide/{de,en}/`: bilingual user guide (DE + EN) with canonical terminology in `docs/user-guide/GLOSSARY.md` and shared English screenshots in `docs/user-guide/assets/`. Any PR that adds or changes a user-facing screen, workflow, or role capability updates both DE and EN guides, passes `npm run docs:check`, and refreshes affected screenshots via `npm run docs:screenshots` after `python -m app.scripts.seed_docs`.
 
 Any implementation that changes setup, behavior, architecture, API shape, MCP capability, or roadmap must update the relevant docs in the same change.
 
