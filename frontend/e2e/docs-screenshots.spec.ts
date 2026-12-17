@@ -39,7 +39,7 @@ test.describe("workbench screenshots", () => {
     await page.goto(planningPath(target));
     await ensureEnglishLocale(page);
     await expect(page.getByRole("heading", { name: "Requests" })).toBeVisible();
-    await expect(page.getByRole("grid", { name: "Requests" })).toBeVisible();
+    await expect(page.getByRole("grid", { name: "Wishes" })).toBeVisible();
     await page.screenshot({ path: assetPath("workbench-planning-wishes") });
   });
 });
