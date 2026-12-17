@@ -63,6 +63,16 @@ test.describe("admin account screenshots", () => {
     await expect(page.getByText("Zentrale Notaufnahme")).toBeVisible();
     await page.screenshot({ path: assetPath("org-switcher-menu") });
   });
+
+  test("captures workbench dashboard", async ({ page }) => {
+    await page.goto("/?tab=planner");
+    await ensureEnglishLocale(page);
+    await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Administration" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Planning" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Open planning" })).toBeVisible();
+    await page.screenshot({ path: assetPath("workbench-dashboard") });
+  });
 });
 
 test.describe("settings screenshots", () => {
@@ -80,13 +90,115 @@ test.describe("settings screenshots", () => {
 test.describe("workbench screenshots", () => {
   test.use({ storageState: plannerAuth, viewport: desktop });
 
-  test("captures workbench planning wishes", async ({ page, request }) => {
+  test("captures workbench planning wishes, command palette, and period roster refresh", async ({ page, request }) => {
     const target = await planningTarget(request);
     await page.goto(planningPath(target));
     await ensureEnglishLocale(page);
     await expect(page.getByRole("heading", { name: "Requests" })).toBeVisible();
-    await expect(page.getByRole("grid", { name: "Wishes" })).toBeVisible();
+    const wishesGrid = page.getByRole("grid", { name: "Wishes" });
+    await expect(wishesGrid).toBeVisible();
     await page.screenshot({ path: assetPath("workbench-planning-wishes") });
+
+    await wishesGrid.locator("[data-wishes-member][data-wishes-date]").first().click();
+    const inspector = page.locator('[data-split-pane="inspector"]');
+    await expect(inspector.getByRole("heading", { name: "Day status", exact: true })).toBeVisible();
+    await page.screenshot({ path: assetPath("planning-wishes-grid") });
+
+    await page.getByRole("heading", { name: "Requests" }).click();
+    await page.keyboard.press("Control+k");
+    await expect(page.getByPlaceholder("Search pages, people, or actions")).toBeVisible();
+    await page.screenshot({ path: assetPath("workbench-command-palette") });
+    await page.keyboard.press("Escape");
+
+    await page.getByRole("button", { name: "Refresh month roster" }).click();
+    await expect(page.getByRole("heading", { name: "Update people in this month" })).toBeVisible();
+    await page.screenshot({ path: assetPath("planning-wishes-roster-refresh") });
+    await page.keyboard.press("Escape");
+  });
+
+  test("captures workbench roster grid, picker, solver dialog, and plan versions", async ({ page, request }) => {
+    const target = await planningTarget(request);
+    const historyId = await publishedHistoryPeriodId(request);
+
+    await page.goto(`/planning?period=${historyId}&shiftGroup=${target.shiftGroupId}&tab=roster`);
+    await ensureEnglishLocale(page);
+    await expect(page.getByRole("heading", { name: "Final roster" })).toBeVisible();
+    const historySlot = page.locator("[data-roster-slot]").first();
+    await expect(historySlot).toBeVisible();
+    await historySlot.click();
+    const inspector = page.locator('[data-split-pane="inspector"]');
+    await expect(inspector.getByRole("heading", { name: "Assignment history" })).toBeVisible();
+    await page.screenshot({ path: assetPath("planning-roster-grid") });
+
+    await page.getByRole("button", { name: "Versions" }).click();
+    await expect(page.getByRole("heading", { name: "Versions" })).toBeVisible();
+    await page.screenshot({ path: assetPath("planning-status-versions") });
+    await page.keyboard.press("Escape");
+
+    await page.goto(`/planning?period=${target.periodId}&shiftGroup=${target.shiftGroupId}&tab=roster`);
+    await ensureEnglishLocale(page);
+    await expect(page.getByRole("heading", { name: "Final roster" })).toBeVisible();
+    const openCell = page.locator('button[aria-haspopup="listbox"]').filter({ has: page.locator("[data-roster-slot]") }).first();
+    await expect(openCell).toBeVisible();
+    await openCell.click();
+    await expect(page.getByRole("listbox")).toBeVisible();
+    await page.screenshot({ path: assetPath("planning-roster-picker") });
+    await page.keyboard.press("Escape");
+
+    await page.getByRole("button", { name: "Generate roster" }).click();
+    await expect(page.getByRole("heading", { name: "Generate roster" })).toBeVisible();
+    await expect(page.getByText("Time budget (seconds)")).toBeVisible();
+    await expect(page.getByText("Unfilled slots")).toBeVisible();
+    await page.screenshot({ path: assetPath("planning-solver-dialog") });
+    await page.keyboard.press("Escape");
+  });
+
+  test("captures workbench analysis panels and hours ledger", async ({ page, request }) => {
+    const target = await planningTarget(request);
+    const historyId = await publishedHistoryPeriodId(request);
+
+    await page.goto(`/planning?period=${target.periodId}&shiftGroup=${target.shiftGroupId}&tab=analysis`);
+    await ensureEnglishLocale(page);
+    await expect(page.getByRole("heading", { name: "Analysis" })).toBeVisible();
+    const fairnessHeading = page.getByRole("heading", { name: "Fairness" });
+    await expect(fairnessHeading).toBeVisible();
+    await expect(page.getByText(/12 months ·/)).toBeVisible();
+    await fairnessHeading.evaluate((el) => {
+      el.scrollIntoView({ block: "start" });
+      window.scrollBy(0, -80);
+    });
+    await page.screenshot({ path: assetPath("planning-analysis-fairness") });
+
+    await page.goto(`/planning?period=${historyId}&shiftGroup=${target.shiftGroupId}&tab=analysis`);
+    await ensureEnglishLocale(page);
+    await expect(page.getByRole("heading", { name: "Analysis" })).toBeVisible();
+    const swapHeading = page.getByRole("heading", { name: "Shift exchange" });
+    await expect(swapHeading).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Open and unanswered" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Swap approvals" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Approve and apply" }).first()).toBeVisible();
+    await swapHeading.evaluate((el) => {
+      el.scrollIntoView({ block: "start" });
+      window.scrollBy(0, -72);
+    });
+    await page.screenshot({ path: assetPath("planning-analysis-swaps") });
+
+    const complianceHeading = page.getByRole("heading", { name: "Compliance report" });
+    await expect(complianceHeading).toBeVisible();
+    await expect(page.getByText(/Rule set .+ version \d+/)).toBeVisible();
+    await expect(page.getByRole("link", { name: "Download XLSX" })).toBeVisible();
+    await complianceHeading.evaluate((el) => {
+      el.scrollIntoView({ block: "start" });
+      window.scrollBy(0, -72);
+    });
+    await page.screenshot({ path: assetPath("planning-analysis-compliance") });
+
+    await page.goto(`/hours?period=${historyId}&shiftGroup=${target.shiftGroupId}`);
+    await ensureEnglishLocale(page);
+    await expect(page.getByRole("heading", { name: "Hours ledger", level: 1 })).toBeVisible();
+    await expect(page.getByText("Contract target", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Correct" }).first()).toBeVisible();
+    await page.screenshot({ path: assetPath("workbench-hours-ledger") });
   });
 });
 
