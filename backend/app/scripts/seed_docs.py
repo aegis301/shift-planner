@@ -8,6 +8,7 @@ from datetime import date, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
+from app.core.config import settings
 from app.db.session import SessionLocal
 from app.models import (
     OrganizationHoliday,
@@ -353,6 +354,8 @@ def _ensure_swaps(
 
 def _ensure_secondary_organization(db: Session, *, password: str) -> int:
     org = get_organization_by_slug(db, DOCS_SECONDARY_ORG_SLUG)
+    if org is not None and org.id == settings.default_organization_id:
+        raise SolverFixtureSafetyError("Refusing to write into DEFAULT_ORGANIZATION_ID")
     if org is None:
         org = create_organization_record(
             db,
@@ -360,6 +363,8 @@ def _ensure_secondary_organization(db: Session, *, password: str) -> int:
             slug=DOCS_SECONDARY_ORG_SLUG,
         )
         db.flush()
+        if org.id == settings.default_organization_id:
+            raise SolverFixtureSafetyError("Refusing to write into DEFAULT_ORGANIZATION_ID")
     _upsert_user(
         db,
         email=E2E_ADMIN_EMAIL,

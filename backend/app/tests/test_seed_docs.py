@@ -109,3 +109,14 @@ def test_seed_docs_creates_overlay_and_is_idempotent(db, monkeypatch):
     secondary = get_organization_by_slug(db, DOCS_SECONDARY_ORG_SLUG)
     assert secondary is not None
     assert secondary.id == first.secondary_organization_id
+
+
+def test_seed_docs_refuses_secondary_org_matching_default_organization(db, monkeypatch):
+    from app.services.solver_fixture import SolverFixtureSafetyError
+
+    default = create_organization_record(db, name="Default", slug=DOCS_SECONDARY_ORG_SLUG)
+    db.commit()
+    monkeypatch.setattr(settings, "default_organization_id", default.id)
+
+    with pytest.raises(SolverFixtureSafetyError):
+        seed_docs(db, password="test-docs-password")
