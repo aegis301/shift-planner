@@ -8,6 +8,7 @@ from datetime import date, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
+from app.core.config import settings
 from app.db.session import SessionLocal
 from app.models import (
     OrganizationHoliday,
@@ -21,6 +22,7 @@ from app.models import (
 )
 from app.schemas import DutyActivityCreate, OrganizationHolidayCreate
 from app.scripts.seed_e2e import (
+    E2E_ADMIN_EMAIL,
     E2E_MONTH,
     E2E_YEAR,
     E2ESeedPasswordError,
@@ -28,11 +30,12 @@ from app.scripts.seed_e2e import (
     _upsert_user,
     seed_e2e,
 )
-from app.services.authz import ROLE_APPLICANT
+from app.services.authz import ROLE_ADMIN, ROLE_APPLICANT
 from app.services.duty_activity import DUTY_ACTIVITY_KINDS, record_duty_activity, slot_span
 from app.services.duty_activity_privacy import acknowledge_duty_activity_purpose
 from app.services.join_requests import STATUS_PENDING, create_pending_join_request
 from app.services.organization_holidays import create_organization_holiday
+from app.services.organizations import create_organization_record, get_organization_by_slug
 from app.services.shift_swaps import (
     SWAP_KIND_DIRECT,
     SWAP_KIND_GIVEAWAY,
@@ -49,6 +52,8 @@ DOCS_APPLICANT_EMAIL = "docs-applicant@example.com"
 DOCS_APPLICANT_FIRST_NAME = "Clara"
 DOCS_APPLICANT_LAST_NAME = "Neumann"
 DOCS_APPLICANT_MESSAGE = "Rotation in der Anästhesie ab November"
+DOCS_SECONDARY_ORG_SLUG = "zentrale-notaufnahme"
+DOCS_SECONDARY_ORG_NAME = "Zentrale Notaufnahme"
 
 
 @dataclass(frozen=True)
@@ -60,6 +65,7 @@ class DocsSeedResult:
     duty_activity_entry_id: int
     open_swap_id: int
     accepted_swap_id: int
+    secondary_organization_id: int
 
 
 def seed_docs(db: Session, *, password: str) -> DocsSeedResult:
@@ -67,6 +73,7 @@ def seed_docs(db: Session, *, password: str) -> DocsSeedResult:
     history_period = _latest_history_period(db, base.organization_id)
     holiday = _ensure_holiday(db, base.organization_id)
     join_request = _ensure_join_request(db, base.organization_id, password=password)
+    secondary_org_id = _ensure_secondary_organization(db, password=password)
     duty_entry = _ensure_duty_activity(
         db,
         organization_id=base.organization_id,
@@ -88,6 +95,7 @@ def seed_docs(db: Session, *, password: str) -> DocsSeedResult:
         duty_activity_entry_id=duty_entry.id,
         open_swap_id=open_swap.id,
         accepted_swap_id=accepted_swap.id,
+        secondary_organization_id=secondary_org_id,
     )
 
 
@@ -342,6 +350,30 @@ def _ensure_swaps(
     db.refresh(existing_open)
     db.refresh(existing_accepted)
     return existing_open, existing_accepted
+
+
+def _ensure_secondary_organization(db: Session, *, password: str) -> int:
+    org = get_organization_by_slug(db, DOCS_SECONDARY_ORG_SLUG)
+    if org is not None and org.id == settings.default_organization_id:
+        raise SolverFixtureSafetyError("Refusing to write into DEFAULT_ORGANIZATION_ID")
+    if org is None:
+        org = create_organization_record(
+            db,
+            name=DOCS_SECONDARY_ORG_NAME,
+            slug=DOCS_SECONDARY_ORG_SLUG,
+        )
+        db.flush()
+        if org.id == settings.default_organization_id:
+            raise SolverFixtureSafetyError("Refusing to write into DEFAULT_ORGANIZATION_ID")
+    _upsert_user(
+        db,
+        email=E2E_ADMIN_EMAIL,
+        password=password,
+        organization_id=org.id,
+        role=ROLE_ADMIN,
+    )
+    db.commit()
+    return org.id
 
 
 def main() -> None:
