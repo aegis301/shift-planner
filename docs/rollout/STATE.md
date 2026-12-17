@@ -15,7 +15,7 @@ Companion documents:
   prompt. `created-issues.json` maps file prefix to GitHub issue number.
 - `docs/rollout/solver-spike-findings.md` — the CP-SAT spike. Issue #75 is built on it.
 
-Last updated: 2026-12-16.
+Last updated: 2026-12-17.
 
 ## What this rollout is
 
@@ -70,7 +70,7 @@ Shipped:
 - Swap legality and claimant eligibility load in-scope members' duties from every shift group, so rest and daily limits are not bypassed across groups
 - Planner unresolved swap pool: `open` and `targeted` requests by duty date, with withdraw (`#100`)
 - Organization IANA time zone and roster slot instants (`#109`). A 24 h wall-clock duty across the autumn clock change is 25 statutory hours and can exceed the 24 h extended daily cap; the solver fixture leaves that history slot unassigned.
-- Frontend test harness: Vitest, Playwright smoke flows against `seed_e2e`, and golden screenshots (`#110`)
+- Frontend test harness: Vitest, Playwright smoke flows against `seed_e2e`, and golden screenshots (`#110`), extended with the `/planning` planner workflow e2e flow (`planning-workflow.spec.ts`)
 - Organization holidays: dates an organization treats as a holiday on top of the NRW calendar, used by slot generation, holiday credit, fairness and workload (`#147`); changes re-plan existing unpublished months and keep assignees (`#151`)
 - Day/night wishes and no-gos, wishes only for shifts that run that day, and a no-go for every shift of a day (`#149`)
 - Hot-fix: workload table beside the roster grid, shift-group coverage checked on the slot date with a refusal reason per blocked candidate, and the shift-group page as the only membership editor

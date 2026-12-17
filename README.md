@@ -100,7 +100,7 @@ Planning screens read server state through TanStack Query (`frontend/lib/queryKe
 
 ### End-to-end tests
 
-Playwright smoke tests live in `frontend/e2e`. They sign in as three users in the comfortable solver fixture for October 2026 and check that the main flows render and respond. They do not compare full-page screenshots. Start Compose, seed those users, install Chromium once on this machine, then run the suite:
+Playwright end-to-end tests live in `frontend/e2e`. They sign in as three users in the comfortable solver fixture for October 2026 and check that the main flows render and respond — including the `/planning` planner workflow (`planning-workflow.spec.ts`: period switching, `?shiftGroup=` selection, Wishes, Roster assignment and inspector, inline validation output, and the Analysis tab), grid interactions (`roster-grid.spec.ts`, `wishes-grid.spec.ts`), resizable panes (`split-panes.spec.ts`), and role smoke checks (`smoke.spec.ts`). They do not compare full-page screenshots. Start Compose, seed those users, install Chromium once on this machine, then run the suite:
 
 ```bash
 docker compose up -d postgres backend frontend

@@ -1808,10 +1808,13 @@ function InlineValidation({
   const badgeTone = inlineValidationBadgeTone(rosterWarnings);
   return (
     <Card>
-      <div className="grid gap-3">
+      <div className="grid gap-3" data-testid="planning-validation-summary">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-semibold text-ink">{t(locale, "conflictSummary")}</h2>
-          <span className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 ${inlineValidationBadgeClass(badgeTone)}`}>
+          <span
+            data-testid="planning-validation-count"
+            className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 ${inlineValidationBadgeClass(badgeTone)}`}
+          >
             {rosterWarnings.length}
           </span>
         </div>
