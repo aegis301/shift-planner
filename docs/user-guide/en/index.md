@@ -27,6 +27,14 @@ Shift Planner separates its interface by workflow rather than squeezing every sc
 
 If your account has both planning and team-member capabilities, open the account menu in the top-right corner at any time to switch between **Workbench** and **Member area**.
 
+![Workbench wishes grid for a planning month, with the Requests tab and the inspector on the right](../assets/workbench-planning-wishes.png)
+
+*The Workbench on a desktop: the month's Requests grid (day rows, one column per team member) with the inspector on the right.*
+
+![Member home on a phone, showing upcoming shifts and the bottom navigation](../assets/member-home.png)
+
+*The Member area on a phone: the home screen with upcoming shifts and the bottom navigation bar.*
+
 ## Guide Structure
 
 This guide is organized into five parts that are being added incrementally:

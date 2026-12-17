@@ -27,6 +27,14 @@ Shift Planner trennt die Oberfläche bewusst nach Arbeitsweise:
 
 Wenn Ihr Konto sowohl Planungs- als auch Teammitglied-Rechte hat, wechseln Sie jederzeit über das Kontomenü oben rechts zwischen **Planungsbereich** und **Mitgliederbereich**.
 
+![Planungsbereich: Wünsche-Raster eines Planungsmonats mit Inspektor rechts (Screenshot in englischer Oberfläche)](../assets/workbench-planning-wishes.png)
+
+*Der Planungsbereich am Desktop: das Wünsche-Raster des Monats (Tage als Zeilen, je eine Spalte pro Teammitglied) mit dem Inspektor rechts. Der Screenshot zeigt die englische Oberfläche; die Begriffe entsprechen dem Glossar.*
+
+![Mitgliederbereich auf dem Smartphone mit den nächsten Diensten und der unteren Navigation](../assets/member-home.png)
+
+*Der Mitgliederbereich auf dem Smartphone: Startseite mit den nächsten Diensten und der unteren Navigationsleiste. Der Screenshot zeigt die englische Oberfläche.*
+
 ## Aufbau dieses Handbuchs
 
 Dieses Handbuch wird schrittweise um die folgenden Kapitel erweitert:
