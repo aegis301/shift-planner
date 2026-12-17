@@ -30,10 +30,10 @@ test.describe("planning workflow", () => {
 
     const contextBar = page.locator("[data-slot='workbench-context-bar']");
     await expect(contextBar).toBeVisible();
-    const shiftGroupSelect = contextBar.getByLabel("Dienstgruppe");
+    const shiftGroupSelect = contextBar.locator("label", { hasText: "Dienstgruppe" }).locator("select");
     await expect(shiftGroupSelect).toHaveValue(String(target.shiftGroupId));
 
-    const periodSelect = contextBar.getByLabel("Planungsmonat");
+    const periodSelect = contextBar.locator("label", { hasText: "Planungsmonat" }).locator("select");
     await expect(periodSelect).toBeVisible();
     if (previousPeriod) {
       await periodSelect.selectOption(String(previousPeriod.id));
@@ -58,7 +58,7 @@ test.describe("planning workflow", () => {
     await expect(page).toHaveURL(new RegExp(`day=${selectedDate}`));
     await expect(page).toHaveURL(new RegExp(`member=${selectedMember}`));
     const wishesInspector = page.locator('[data-split-pane="inspector"]');
-    await expect(wishesInspector.getByRole("heading", { name: "Tagesstatus" })).toBeVisible();
+    await expect(wishesInspector.getByRole("heading", { name: "Tagesstatus", exact: true })).toBeVisible();
     await expect(wishesInspector).toContainText(selectedDate ?? "");
 
     await page.getByRole("button", { name: "Finaler Dienstplan" }).click();
@@ -86,7 +86,7 @@ test.describe("planning workflow", () => {
       await clearAssignedCell(page, assigned.cell);
     }
 
-    await page.getByRole("button", { name: "Analyse" }).click();
+    await page.getByRole("button", { name: "Analyse", exact: true }).click();
     await expect(page).toHaveURL(/tab=analysis/);
     await expect(page).toHaveURL(new RegExp(`period=${target.periodId}`));
     await expect(page).toHaveURL(new RegExp(`shiftGroup=${target.shiftGroupId}`));
@@ -97,7 +97,7 @@ test.describe("planning workflow", () => {
     await expect(page.getByRole("heading", { name: "Tauschbörse" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Offen und unbeantwortet" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Tausch-Freigaben" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Solver" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Solver", exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Arbeitszeit-Bericht" })).toBeVisible();
     await expect(page.getByText(/Regelwerk .+ Version \d+/)).toBeVisible();
     await expect(page.getByRole("link", { name: "XLSX herunterladen" })).toBeVisible();
