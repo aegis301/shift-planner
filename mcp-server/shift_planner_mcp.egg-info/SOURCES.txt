@@ -6,7 +6,4 @@ shift_planner_mcp.egg-info/SOURCES.txt
 shift_planner_mcp.egg-info/dependency_links.txt
 shift_planner_mcp.egg-info/requires.txt
 shift_planner_mcp.egg-info/top_level.txt
-tests/test_roster_change_sets_mcp.py
 tests/test_server.py
-tests/test_slot_candidates.py
-tests/test_team_member_membership_mcp.py
