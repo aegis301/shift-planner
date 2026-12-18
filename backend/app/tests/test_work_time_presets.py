@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 
 from app.api.deps import get_db
 from app.main import app
-from app.services.work_time_preset_catalog import PRESET_CODE_TDL
+from app.services.work_time_preset_catalog import PRESET_CODE_TDL, PRESET_CODE_VKA
 from app.services.work_time_presets import ensure_work_time_presets
 
 pytest_plugins = ("app.tests.test_api",)
@@ -42,6 +42,9 @@ def test_seeding_presets_is_idempotent(client: TestClient):
     for row in listed.json():
         assert row["rules"]
         assert all(rule["source_note"] for rule in row["rules"])
+    vka = next(row for row in listed.json() if row["code"] == PRESET_CODE_VKA)
+    assert vka["values_confirmed"] is False
+    assert all("Werte vor Verwendung bestätigen" not in rule["source_note"] for rule in vka["rules"])
 
 
 def test_adopt_copies_tdl_numbers_and_does_not_mutate_preset(client: TestClient):

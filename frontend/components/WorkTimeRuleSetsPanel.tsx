@@ -5,6 +5,7 @@ import { Card, Field, inputClass } from "@/components/Card";
 import { useLocale } from "@/components/LocaleProvider";
 import { apiFetch } from "@/lib/api";
 import { t, type TranslationKey } from "@/lib/i18n";
+import { formatWorkTimeRuleSourceNote } from "@/lib/workTimeRuleSourceNote";
 
 type Severity = "info" | "warning" | "error";
 type RuleType =
@@ -254,12 +255,18 @@ export function WorkTimeRuleSetsPanel() {
                   {preset.values_confirmed ? "" : ` · ${t(locale, "workTimePresetUnconfirmed")}`}
                 </p>
                 <ul className="mt-2 list-disc pl-5 text-sm text-slate-600">
-                  {preset.rules.map((rule, index) => (
-                    <li key={`${preset.code}-${index}`}>
-                      {t(locale, RULE_TYPE_KEYS[rule.type])}
-                      {rule.source_note ? ` — ${rule.source_note}` : ""}
-                    </li>
-                  ))}
+                  {preset.rules.map((rule, index) => {
+                    const sourceNote = formatWorkTimeRuleSourceNote(rule.source_note, {
+                      unconfirmed: !preset.values_confirmed,
+                      unconfirmedLabel: t(locale, "workTimePresetUnconfirmedRuleNote"),
+                    });
+                    return (
+                      <li key={`${preset.code}-${index}`}>
+                        {t(locale, RULE_TYPE_KEYS[rule.type])}
+                        {sourceNote ? ` — ${sourceNote}` : ""}
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
               <button
@@ -651,12 +658,15 @@ export function WorkTimeRuleSetsPanel() {
                   </span>
                 </p>
                 <ul className="mt-2 list-disc pl-5 text-sm text-slate-600">
-                  {row.rules.map((rule, index) => (
-                    <li key={`${row.id}-${index}`}>
-                      {t(locale, RULE_TYPE_KEYS[rule.type])}
-                      {rule.source_note ? ` — ${rule.source_note}` : ""}
-                    </li>
-                  ))}
+                  {row.rules.map((rule, index) => {
+                    const sourceNote = formatWorkTimeRuleSourceNote(rule.source_note);
+                    return (
+                      <li key={`${row.id}-${index}`}>
+                        {t(locale, RULE_TYPE_KEYS[rule.type])}
+                        {sourceNote ? ` — ${sourceNote}` : ""}
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
               <div className="flex flex-wrap gap-2">
