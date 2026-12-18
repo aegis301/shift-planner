@@ -46,6 +46,10 @@ Dieses Handbuch wird schrittweise um die folgenden Kapitel erweitert:
    - [Diensttausch & Dienstabgabe](./04-member-swaps.md) (`/my-planning?tab=shifts`)
    - [Diensttätigkeit & Meine Stunden](./05-member-duty-activity-and-hours.md) (`/my-planning`, `/my-hours`)
    - [Mein Profil & Wiederkehrende Muster](./06-member-profile.md) (`/profile`)
-3. **Planungsbereich:** Oberfläche & Tastenkürzel, Wünsche-Matrix, Finaler Dienstplan & Änderungssätze, Solver, Analyse (Konfliktübersicht, Arbeitszeit-Bericht, Fairness, Diensttausch) und Stundenkonto (`/hours`).
+3. **Planungsbereich:**
+   - [Planungsbereich: Oberfläche, Tastatur & Dashboard](./07-workbench-overview.md) (`/`, `/planning`)
+   - [Wünsche-Matrix planen](./08-planning-wishes-matrix.md) (`/planning`, Tab „Wünsche“)
+   - [Finaler Dienstplan, Änderungssätze & Solver](./09-planning-roster-and-solver.md) (`/planning`, Tab „Finaler Dienstplan“)
+   - [Analyse, Compliance, Fairness, Tausch & Stundenkonto](./10-planning-analysis-swaps-and-hours.md) (`/planning`, Tab „Analyse“, `/hours`)
 4. **Administration:** Teamverwaltung, Verträge, Arbeitszeitregeln, Datenschutz für Diensttätigkeit, Dienstgruppen, Dienstarten und Klinikfeiertage.
 5. **[Einstellungen, Tastenkürzel & Fehlerbehebung](./13-settings-and-troubleshooting.md):** Sprache, Organisationen, angemeldete Geräte, Passwortwechsel, Kontolöschung, Tastenkürzel-Referenz und häufige Fragen.
