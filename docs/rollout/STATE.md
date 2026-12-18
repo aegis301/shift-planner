@@ -75,6 +75,7 @@ Shipped:
 - Day/night wishes and no-gos, wishes only for shifts that run that day, and a no-go for every shift of a day (`#149`)
 - Hot-fix: workload table beside the roster grid, shift-group coverage checked on the slot date with a refusal reason per blocked candidate, and the shift-group page as the only membership editor
 - CP-SAT roster model, tier B (`#164`): `min_rest_period`, `rest_after_long_duty`, and `weekly_average_cap` encoded via `to_cpsat` in `statutory.py`. The infeasible fixture with `--rng-seed 1` / 2026-10 leaves `bd24` unstaffable on **2026-10-01** and **2026-10-21**. Those two holes are deliberate infeasibility (property requirement plus no-gos and blocking day statuses on the three `facharzt=ja` members). Do not change the seed or the fixture to fill them. Tier B does not move them: the profile uses the TdL preset, and the slots have an empty eligibility mask.
+- Bilingual user documentation (`docs/user-guide/{de,en}/`) covering Getting Started, Team Member Companion, Planner Workbench, Organization & Shift Administration, and Settings & Troubleshooting, with automated English Playwright screenshots (`npm run docs:screenshots`) and CI parity/link/asset validation (`npm run docs:check`).
 
 ## Roadmap
 

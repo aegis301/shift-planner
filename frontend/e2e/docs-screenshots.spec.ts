@@ -73,6 +73,40 @@ test.describe("admin account screenshots", () => {
     await expect(page.getByRole("link", { name: "Open planning" })).toBeVisible();
     await page.screenshot({ path: assetPath("workbench-dashboard") });
   });
+
+  test("captures admin team, contract groups, and working-time rules", async ({ page }) => {
+    await page.goto("/organization/team");
+    await ensureEnglishLocale(page);
+    await expect(page.getByRole("table")).toBeVisible();
+    await page.screenshot({ path: assetPath("admin-staff-directory") });
+
+    await page.goto("/organization/team/contract-groups");
+    await ensureEnglishLocale(page);
+    await expect(page.getByRole("heading", { name: /Contract/i }).first()).toBeVisible();
+    await page.screenshot({ path: assetPath("admin-contract-groups") });
+
+    await page.goto("/organization/team/work-time-rules");
+    await ensureEnglishLocale(page);
+    await expect(page.getByRole("heading", { name: /Working-time rules/i }).first()).toBeVisible();
+    await page.screenshot({ path: assetPath("admin-work-time-rules") });
+  });
+
+  test("captures admin shift groups, shift types, and holidays", async ({ page }) => {
+    await page.goto("/organization/shifts/groups");
+    await ensureEnglishLocale(page);
+    await expect(page.getByRole("heading", { name: /Shift groups/i }).first()).toBeVisible();
+    await page.screenshot({ path: assetPath("admin-shift-groups") });
+
+    await page.goto("/organization/shifts/types");
+    await ensureEnglishLocale(page);
+    await expect(page.getByRole("heading", { name: /Shift templates|Shift types/i }).first()).toBeVisible();
+    await page.screenshot({ path: assetPath("admin-shift-types") });
+
+    await page.goto("/organization/shifts/holidays");
+    await ensureEnglishLocale(page);
+    await expect(page.getByText("Klinik-Brückentag")).toBeVisible();
+    await page.screenshot({ path: assetPath("admin-holidays") });
+  });
 });
 
 test.describe("settings screenshots", () => {

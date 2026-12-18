@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-18
+- **User documentation — Organization & Shift Administration Guide:** Added bilingual (`de`/`en`) guides `11-admin-team-and-contracts.md` and `12-admin-shifts-and-holidays.md`, updated `index.md` navigation links, and added shared English desktop screenshots (`1440x900`) in `docs/user-guide/assets/` (`admin-staff-directory.png`, `admin-contract-groups.png`, `admin-work-time-rules.png`, `admin-shift-groups.png`, `admin-shift-types.png`, `admin-holidays.png`) captured by `npm run docs:screenshots`.
+
 ## 2026-12-17
 - **User documentation — Planner Workbench Guide:** Added bilingual (`de`/`en`) guides `07-workbench-overview.md`, `08-planning-wishes-matrix.md`, `09-planning-roster-and-solver.md`, and `10-planning-analysis-swaps-and-hours.md`, updated `index.md` navigation links, and added shared English desktop screenshots (`1440x900`) in `docs/user-guide/assets/` captured by `npm run docs:screenshots`.
 - **User documentation — Team Member Companion Guide:** Added bilingual (`de`/`en`) guides `02-member-home.md`, `03-member-wishes-and-roster.md`, `04-member-swaps.md`, `05-member-duty-activity-and-hours.md`, and `06-member-profile.md`, updated `index.md` navigation links, and added shared English mobile screenshots (`375x812`) in `docs/user-guide/assets/` captured by `npm run docs:screenshots`.
