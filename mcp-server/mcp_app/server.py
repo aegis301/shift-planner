@@ -156,6 +156,10 @@ from app.services.shift_groups import (
     replace_group_team_member_memberships,
     replace_group_team_members,
 )
+from app.services.notifications import (
+    get_delivery_health,
+    purge_expired_notifications,
+)
 from app.services.shift_swaps import (
     ShiftSwapConflictError,
     ShiftSwapNotFoundError,
@@ -166,12 +170,14 @@ from app.services.shift_swaps import (
     claim_shift_swap,
     create_shift_swap,
     eligible_member_ids_for_request,
+    expire_due_shift_swaps,
     get_shift_swap,
     list_shift_swaps,
     list_unresolved_shift_swaps,
     open_shift_swap,
     reject_shift_swap,
     shift_swap_to_read,
+    warn_due_shift_swaps,
     withdraw_shift_swap,
 )
 from app.services.shift_templates import (
@@ -2663,6 +2669,26 @@ def apply_shift_swap_tool(token: str, request_id: int) -> dict[str, Any]:
         except (ShiftSwapConflictError, ShiftSwapNotFoundError) as exc:
             raise ValueError(str(exc)) from exc
         return applied_swap_to_read(row, assignments, version).model_dump(mode="json")
+
+
+@mcp.resource("shift-planner://notifications/delivery-health")
+def notification_delivery_health_resource() -> str:
+    """Aggregate notification delivery counts and failure rate for the MCP organization (no personal inbox data)."""
+    with db_session() as db:
+        health = get_delivery_health(db, organization_id=mcp_organization_id())
+        return json.dumps(health)
+
+
+@mcp.tool
+def run_swap_expiry_sweep_tool(token: str) -> dict[str, int]:
+    """Run the swap expiry warning sweep, eager expiry sweep, and notification retention purge. Requires MCP admin token."""
+    require_token(token)
+    org_id = mcp_organization_id()
+    with db_session() as db:
+        warned = warn_due_shift_swaps(db, organization_id=org_id)
+        expired = expire_due_shift_swaps(db, organization_id=org_id)
+        purged = purge_expired_notifications(db)
+        return {"warned": warned, "expired": expired, "purged": purged}
 
 
 if __name__ == "__main__":

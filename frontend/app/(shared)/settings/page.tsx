@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
+import { NotificationPreferencesCard } from "@/components/NotificationPreferencesCard";
 import { Bot, Building2, KeyRound, Languages, Trash2 } from "lucide-react";
 import { useLocale, useSession, type MeUser } from "@/components/LocaleProvider";
 import { Card, Field, inputClass } from "@/components/Card";
@@ -440,6 +441,11 @@ function SettingsContent() {
               </div>
             </div>
           </Card>
+        </div>
+      ) : null}
+      {me && isUserSession(me) ? (
+        <div className="md:col-span-2">
+          <NotificationPreferencesCard organizationId={me.organization_id} />
         </div>
       ) : null}
       {me ? (

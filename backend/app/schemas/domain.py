@@ -2633,3 +2633,71 @@ class MemberWishesRead(BaseModel):
 
 class MemberCalendarTokenRead(BaseModel):
     calendar_token: str
+
+
+class NotificationRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    organization_id: int
+    recipient_user_id: int
+    event_type: str
+    category: str
+    subject_type: str
+    subject_id: int
+    actor_user_id: int | None = None
+    payload: dict
+    created_at: datetime
+    read_at: datetime | None = None
+    dismissed_at: datetime | None = None
+    expires_at: datetime
+
+
+class NotificationListRead(BaseModel):
+    items: list[NotificationRead]
+    unread_count: int
+
+
+class UnreadNotificationCountRead(BaseModel):
+    unread_count: int
+
+
+class NotificationReadAllResult(BaseModel):
+    marked_count: int
+
+
+class NotificationPreferenceRead(BaseModel):
+    category: str
+    in_app_enabled: bool
+    email_enabled: bool
+    delivery_mode: str
+    can_disable_in_app: bool
+    can_disable_email: bool
+
+
+class NotificationPreferenceItemUpdate(BaseModel):
+    category: str
+    in_app_enabled: bool
+    email_enabled: bool
+    delivery_mode: str
+
+
+class NotificationPreferencesUpdateRequest(BaseModel):
+    preferences: list[NotificationPreferenceItemUpdate]
+
+
+class NotificationDeliveryHealthRead(BaseModel):
+    pending: int
+    sending: int
+    delivered: int
+    failed: int
+    suppressed: int
+    not_configured: int
+    total: int
+    failure_rate: float
+
+
+class SwapExpirySweepResultRead(BaseModel):
+    warned: int
+    expired: int
+    purged: int

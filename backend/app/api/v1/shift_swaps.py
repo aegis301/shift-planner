@@ -335,6 +335,7 @@ def post_withdraw_shift_swap(
                 actor=user.email,
                 source="rest",
                 allow_planner=True,
+                actor_user_id=user.id,
             )
         else:
             member = _linked_member(db, user)
@@ -345,6 +346,7 @@ def post_withdraw_shift_swap(
                 actor_team_member_id=member.id,
                 actor=user.email,
                 source="rest",
+                actor_user_id=user.id,
             )
     except ShiftSwapNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc

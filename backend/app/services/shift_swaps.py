@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import NamedTuple
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import or_, select, update
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.models import (
     PlanningPeriodShiftGroupMember,
     PlanningPlanVersion,
@@ -30,6 +32,27 @@ from app.schemas import (
 from app.services.audit import record_audit
 from app.services.fairness import build_fairness_accounts
 from app.services.holidays import classify_day
+from app.services.notifications import (
+    EVENT_SWAP_ACCEPTED,
+    EVENT_SWAP_APPLIED,
+    EVENT_SWAP_APPROVAL_REQUESTED,
+    EVENT_SWAP_APPROVED,
+    EVENT_SWAP_CLAIMED,
+    EVENT_SWAP_EXPIRED,
+    EVENT_SWAP_EXPIRY_WARNING,
+    EVENT_SWAP_GIVEAWAY_OPENED,
+    EVENT_SWAP_REJECTED,
+    EVENT_SWAP_TARGETED,
+    EVENT_SWAP_WITHDRAWN,
+    NOTIFICATION_CATEGORY_APPROVAL_REQUEST,
+    NOTIFICATION_CATEGORY_DIRECT_PROPOSAL,
+    NOTIFICATION_CATEGORY_EXPIRY_WARNING,
+    NOTIFICATION_CATEGORY_MARKETPLACE,
+    NOTIFICATION_CATEGORY_PARTICIPANT_UPDATE,
+    emit_notifications,
+    linked_user_ids_for_team_members,
+    scoped_planner_user_ids,
+)
 from app.services.org_time import (
     DEFAULT_TIMEZONE,
     instant_to_local,
@@ -78,6 +101,15 @@ ACTIVE_STATUSES = frozenset(
 
 UNRESOLVED_STATUSES = frozenset({SWAP_STATUS_OPEN, SWAP_STATUS_TARGETED})
 APPROVAL_QUEUE_STATUSES = frozenset({SWAP_STATUS_CLAIMED, SWAP_STATUS_ACCEPTED, SWAP_STATUS_APPROVED})
+EXPIREABLE_STATUSES = frozenset(
+    {
+        SWAP_STATUS_OPEN,
+        SWAP_STATUS_CLAIMED,
+        SWAP_STATUS_TARGETED,
+        SWAP_STATUS_ACCEPTED,
+        SWAP_STATUS_APPROVED,
+    }
+)
 
 ALLOWED_TRANSITIONS: dict[str, frozenset[str]] = {
     SWAP_STATUS_DRAFT: frozenset({SWAP_STATUS_OPEN, SWAP_STATUS_TARGETED, SWAP_STATUS_WITHDRAWN}),
@@ -244,16 +276,234 @@ def _active_request_for_slot(db: Session, *, offered_slot_id: int, exclude_id: i
     return db.scalar(stmt)
 
 
+def _org_today(db: Session, organization_id: int, *, now: datetime | None = None) -> date:
+    ts = now or datetime.now(UTC)
+    return ts.astimezone(ZoneInfo(organization_timezone(db, organization_id))).date()
+
+
+def _member_display_name(db: Session, team_member_id: int | None) -> str | None:
+    if team_member_id is None:
+        return None
+    member = db.get(TeamMember, team_member_id)
+    if member is None:
+        return None
+    if member.nickname:
+        return member.nickname
+    return f"{member.first_name} {member.last_name}".strip() or member.last_name
+
+
+def _swap_notification_payload(
+    db: Session,
+    row: ShiftSwapRequest,
+    offered_slot: RosterSlot,
+    *,
+    status_override: str | None = None,
+) -> dict:
+    shift_label = (
+        offered_slot.shift_template.name
+        if offered_slot.shift_template is not None
+        else f"Slot {offered_slot.id}"
+    )
+    return {
+        "v": 1,
+        "swap_id": row.id,
+        "kind": row.kind,
+        "status": status_override or row.status,
+        "duty_date": offered_slot.slot_date.isoformat(),
+        "shift_label": shift_label,
+        "planning_period_id": row.planning_period_id,
+        "shift_group_id": row.shift_group_id,
+        "offered_by_name": _member_display_name(db, row.offered_by_team_member_id),
+        "target_name": _member_display_name(db, row.target_team_member_id),
+    }
+
+
+def _actor_user_id_for_member(db: Session, team_member_id: int | None) -> int | None:
+    if team_member_id is None:
+        return None
+    member = db.get(TeamMember, team_member_id)
+    return member.user_id if member is not None else None
+
+
+def _expire_single_request(
+    db: Session,
+    row: ShiftSwapRequest,
+    offered_slot: RosterSlot,
+    *,
+    now: datetime | None = None,
+    source: str = "system",
+) -> None:
+    previous_status = row.status
+    row.status = SWAP_STATUS_EXPIRED
+    record_audit(
+        db,
+        actor="system",
+        source=source,
+        action="expire",
+        entity_type="shift_swap_request",
+        entity_id=row.id,
+        details={"previous_status": previous_status},
+    )
+    payload = _swap_notification_payload(db, row, offered_slot, status_override=SWAP_STATUS_EXPIRED)
+    participant_member_ids = [row.offered_by_team_member_id]
+    if row.target_team_member_id is not None:
+        participant_member_ids.append(row.target_team_member_id)
+    participant_users = linked_user_ids_for_team_members(
+        db,
+        organization_id=row.organization_id,
+        team_member_ids=participant_member_ids,
+    )
+    emit_notifications(
+        db,
+        organization_id=row.organization_id,
+        recipient_user_ids=participant_users,
+        event_type=EVENT_SWAP_EXPIRED,
+        category=NOTIFICATION_CATEGORY_PARTICIPANT_UPDATE,
+        subject_type="shift_swap_request",
+        subject_id=row.id,
+        actor_user_id=None,
+        payload=payload,
+        dedupe_key=f"swap:{row.id}:expired",
+        duty_date=offered_slot.slot_date,
+        now=now,
+    )
+    if previous_status in APPROVAL_QUEUE_STATUSES:
+        planner_users = scoped_planner_user_ids(
+            db,
+            organization_id=row.organization_id,
+            shift_group_id=row.shift_group_id,
+        )
+        emit_notifications(
+            db,
+            organization_id=row.organization_id,
+            recipient_user_ids=planner_users,
+            event_type=EVENT_SWAP_EXPIRED,
+            category=NOTIFICATION_CATEGORY_APPROVAL_REQUEST,
+            subject_type="shift_swap_request",
+            subject_id=row.id,
+            actor_user_id=None,
+            payload=payload,
+            dedupe_key=f"swap:{row.id}:expired:planner",
+            duty_date=offered_slot.slot_date,
+            now=now,
+        )
+
+
 def _expire_if_past(db: Session, row: ShiftSwapRequest, offered_slot: RosterSlot) -> None:
-    if row.status not in ACTIVE_STATUSES or row.status == SWAP_STATUS_APPROVED:
+    if row.status not in EXPIREABLE_STATUSES:
         return
-    if offered_slot.slot_date >= _utc_today():
+    if offered_slot.slot_date >= _org_today(db, row.organization_id):
         return
     if SWAP_STATUS_EXPIRED not in ALLOWED_TRANSITIONS.get(row.status, frozenset()):
         return
-    row.status = SWAP_STATUS_EXPIRED
+    _expire_single_request(db, row, offered_slot, source="lazy_expire")
     db.commit()
     raise ShiftSwapConflictError("SHIFT_SWAP_EXPIRED", "This swap request has expired")
+
+
+def expire_due_shift_swaps(
+    db: Session,
+    *,
+    organization_id: int | None = None,
+    now: datetime | None = None,
+    batch_size: int = 100,
+) -> int:
+    ts = now or datetime.now(UTC)
+    stmt = (
+        select(ShiftSwapRequest)
+        .where(ShiftSwapRequest.status.in_(EXPIREABLE_STATUSES))
+        .order_by(ShiftSwapRequest.id.asc())
+        .limit(batch_size)
+    )
+    if organization_id is not None:
+        stmt = stmt.where(ShiftSwapRequest.organization_id == organization_id)
+    if db.bind is not None and db.bind.dialect.name == "postgresql":
+        stmt = stmt.with_for_update(skip_locked=True)
+
+    rows = list(db.scalars(stmt).all())
+    expired_count = 0
+    for row in rows:
+        if row.status not in EXPIREABLE_STATUSES:
+            continue
+        offered_slot = db.get(RosterSlot, row.offered_slot_id)
+        if offered_slot is None:
+            continue
+        if offered_slot.slot_date >= _org_today(db, row.organization_id, now=ts):
+            continue
+        _expire_single_request(db, row, offered_slot, now=ts, source="scheduled_sweep")
+        expired_count += 1
+    if expired_count > 0:
+        db.commit()
+    return expired_count
+
+
+def warn_due_shift_swaps(
+    db: Session,
+    *,
+    organization_id: int | None = None,
+    now: datetime | None = None,
+    warning_days: int | None = None,
+    batch_size: int = 100,
+) -> int:
+    ts = now or datetime.now(UTC)
+    window_days = settings.swap_expiry_warning_days if warning_days is None else warning_days
+    stmt = (
+        select(ShiftSwapRequest)
+        .where(ShiftSwapRequest.status.in_(EXPIREABLE_STATUSES))
+        .order_by(ShiftSwapRequest.id.asc())
+        .limit(batch_size)
+    )
+    if organization_id is not None:
+        stmt = stmt.where(ShiftSwapRequest.organization_id == organization_id)
+    if db.bind is not None and db.bind.dialect.name == "postgresql":
+        stmt = stmt.with_for_update(skip_locked=True)
+
+    rows = list(db.scalars(stmt).all())
+    warned_count = 0
+    for row in rows:
+        offered_slot = db.get(RosterSlot, row.offered_slot_id)
+        if offered_slot is None:
+            continue
+        today = _org_today(db, row.organization_id, now=ts)
+        if not (today <= offered_slot.slot_date <= today + timedelta(days=window_days)):
+            continue
+        payload = _swap_notification_payload(db, row, offered_slot)
+        participant_member_ids = [row.offered_by_team_member_id]
+        if row.target_team_member_id is not None:
+            participant_member_ids.append(row.target_team_member_id)
+        recipients = set(
+            linked_user_ids_for_team_members(
+                db,
+                organization_id=row.organization_id,
+                team_member_ids=participant_member_ids,
+            )
+        )
+        if row.status in APPROVAL_QUEUE_STATUSES:
+            recipients.update(
+                scoped_planner_user_ids(
+                    db,
+                    organization_id=row.organization_id,
+                    shift_group_id=row.shift_group_id,
+                )
+            )
+        created = emit_notifications(
+            db,
+            organization_id=row.organization_id,
+            recipient_user_ids=sorted(recipients),
+            event_type=EVENT_SWAP_EXPIRY_WARNING,
+            category=NOTIFICATION_CATEGORY_EXPIRY_WARNING,
+            subject_type="shift_swap_request",
+            subject_id=row.id,
+            actor_user_id=None,
+            payload=payload,
+            dedupe_key=f"swap:{row.id}:expiry_warning:{window_days}d",
+            duty_date=offered_slot.slot_date,
+            now=ts,
+        )
+        warned_count += len(created)
+    if warned_count > 0:
+        db.commit()
+    return warned_count
 
 
 def _finding_involves_swap(
@@ -893,6 +1143,46 @@ def open_shift_swap(
         entity_id=row.id,
         details={"status": row.status},
     )
+    actor_uid = _actor_user_id_for_member(db, actor_team_member_id or row.offered_by_team_member_id)
+    payload = _swap_notification_payload(db, row, offered_slot)
+    if row.status == SWAP_STATUS_OPEN:
+        claimant_user_ids = linked_user_ids_for_team_members(
+            db,
+            organization_id=organization_id,
+            team_member_ids=claimants,
+        )
+        emit_notifications(
+            db,
+            organization_id=organization_id,
+            recipient_user_ids=claimant_user_ids,
+            event_type=EVENT_SWAP_GIVEAWAY_OPENED,
+            category=NOTIFICATION_CATEGORY_MARKETPLACE,
+            subject_type="shift_swap_request",
+            subject_id=row.id,
+            actor_user_id=actor_uid,
+            payload=payload,
+            dedupe_key=f"swap:{row.id}:open",
+            duty_date=offered_slot.slot_date,
+        )
+    elif row.status == SWAP_STATUS_TARGETED and row.target_team_member_id is not None:
+        target_user_ids = linked_user_ids_for_team_members(
+            db,
+            organization_id=organization_id,
+            team_member_ids=[row.target_team_member_id],
+        )
+        emit_notifications(
+            db,
+            organization_id=organization_id,
+            recipient_user_ids=target_user_ids,
+            event_type=EVENT_SWAP_TARGETED,
+            category=NOTIFICATION_CATEGORY_DIRECT_PROPOSAL,
+            subject_type="shift_swap_request",
+            subject_id=row.id,
+            actor_user_id=actor_uid,
+            payload=payload,
+            dedupe_key=f"swap:{row.id}:targeted",
+            duty_date=offered_slot.slot_date,
+        )
     db.commit()
     db.refresh(row)
     return row
@@ -958,6 +1248,46 @@ def claim_shift_swap(
         entity_id=request_id,
         details={"claimed_by_team_member_id": claimer_team_member_id},
     )
+    row.status = SWAP_STATUS_CLAIMED
+    row.target_team_member_id = claimer_team_member_id
+    actor_uid = _actor_user_id_for_member(db, claimer_team_member_id)
+    payload = _swap_notification_payload(db, row, offered_slot, status_override=SWAP_STATUS_CLAIMED)
+    offeror_users = linked_user_ids_for_team_members(
+        db,
+        organization_id=organization_id,
+        team_member_ids=[row.offered_by_team_member_id],
+    )
+    emit_notifications(
+        db,
+        organization_id=organization_id,
+        recipient_user_ids=offeror_users,
+        event_type=EVENT_SWAP_CLAIMED,
+        category=NOTIFICATION_CATEGORY_PARTICIPANT_UPDATE,
+        subject_type="shift_swap_request",
+        subject_id=request_id,
+        actor_user_id=actor_uid,
+        payload=payload,
+        dedupe_key=f"swap:{request_id}:claimed",
+        duty_date=offered_slot.slot_date,
+    )
+    planner_users = scoped_planner_user_ids(
+        db,
+        organization_id=organization_id,
+        shift_group_id=row.shift_group_id,
+    )
+    emit_notifications(
+        db,
+        organization_id=organization_id,
+        recipient_user_ids=planner_users,
+        event_type=EVENT_SWAP_APPROVAL_REQUESTED,
+        category=NOTIFICATION_CATEGORY_APPROVAL_REQUEST,
+        subject_type="shift_swap_request",
+        subject_id=request_id,
+        actor_user_id=actor_uid,
+        payload=payload,
+        dedupe_key=f"swap:{request_id}:approval_requested:claimed",
+        duty_date=offered_slot.slot_date,
+    )
     db.commit()
     return get_shift_swap(db, request_id, organization_id=organization_id)
 
@@ -1010,6 +1340,44 @@ def accept_shift_swap(
         entity_id=row.id,
         details={},
     )
+    actor_uid = _actor_user_id_for_member(db, actor_team_member_id)
+    payload = _swap_notification_payload(db, row, offered_slot)
+    offeror_users = linked_user_ids_for_team_members(
+        db,
+        organization_id=organization_id,
+        team_member_ids=[row.offered_by_team_member_id],
+    )
+    emit_notifications(
+        db,
+        organization_id=organization_id,
+        recipient_user_ids=offeror_users,
+        event_type=EVENT_SWAP_ACCEPTED,
+        category=NOTIFICATION_CATEGORY_PARTICIPANT_UPDATE,
+        subject_type="shift_swap_request",
+        subject_id=row.id,
+        actor_user_id=actor_uid,
+        payload=payload,
+        dedupe_key=f"swap:{row.id}:accepted",
+        duty_date=offered_slot.slot_date,
+    )
+    planner_users = scoped_planner_user_ids(
+        db,
+        organization_id=organization_id,
+        shift_group_id=row.shift_group_id,
+    )
+    emit_notifications(
+        db,
+        organization_id=organization_id,
+        recipient_user_ids=planner_users,
+        event_type=EVENT_SWAP_APPROVAL_REQUESTED,
+        category=NOTIFICATION_CATEGORY_APPROVAL_REQUEST,
+        subject_type="shift_swap_request",
+        subject_id=row.id,
+        actor_user_id=actor_uid,
+        payload=payload,
+        dedupe_key=f"swap:{row.id}:approval_requested:accepted",
+        duty_date=offered_slot.slot_date,
+    )
     db.commit()
     db.refresh(row)
     return row
@@ -1024,11 +1392,14 @@ def withdraw_shift_swap(
     actor: str,
     source: str,
     allow_planner: bool = False,
+    actor_user_id: int | None = None,
 ) -> ShiftSwapRequest:
     row = get_shift_swap(db, request_id, organization_id=organization_id)
     if not allow_planner and (actor_team_member_id is None or row.offered_by_team_member_id != actor_team_member_id):
         raise PermissionError("Only the offering member can withdraw this request")
     _assert_transition(row, SWAP_STATUS_WITHDRAWN)
+    previous_status = row.status
+    offered_slot = _load_slot(db, row.offered_slot_id, organization_id=organization_id)
     row.status = SWAP_STATUS_WITHDRAWN
     record_audit(
         db,
@@ -1039,6 +1410,48 @@ def withdraw_shift_swap(
         entity_id=row.id,
         details={},
     )
+    resolved_actor_uid = actor_user_id or _actor_user_id_for_member(db, actor_team_member_id)
+    payload = _swap_notification_payload(db, row, offered_slot)
+    participant_member_ids = [row.offered_by_team_member_id]
+    if row.target_team_member_id is not None:
+        participant_member_ids.append(row.target_team_member_id)
+    participant_users = linked_user_ids_for_team_members(
+        db,
+        organization_id=organization_id,
+        team_member_ids=participant_member_ids,
+    )
+    emit_notifications(
+        db,
+        organization_id=organization_id,
+        recipient_user_ids=participant_users,
+        event_type=EVENT_SWAP_WITHDRAWN,
+        category=NOTIFICATION_CATEGORY_PARTICIPANT_UPDATE,
+        subject_type="shift_swap_request",
+        subject_id=row.id,
+        actor_user_id=resolved_actor_uid,
+        payload=payload,
+        dedupe_key=f"swap:{row.id}:withdrawn",
+        duty_date=offered_slot.slot_date,
+    )
+    if previous_status in APPROVAL_QUEUE_STATUSES:
+        planner_users = scoped_planner_user_ids(
+            db,
+            organization_id=organization_id,
+            shift_group_id=row.shift_group_id,
+        )
+        emit_notifications(
+            db,
+            organization_id=organization_id,
+            recipient_user_ids=planner_users,
+            event_type=EVENT_SWAP_WITHDRAWN,
+            category=NOTIFICATION_CATEGORY_APPROVAL_REQUEST,
+            subject_type="shift_swap_request",
+            subject_id=row.id,
+            actor_user_id=resolved_actor_uid,
+            payload=payload,
+            dedupe_key=f"swap:{row.id}:withdrawn:planner",
+            duty_date=offered_slot.slot_date,
+        )
     db.commit()
     db.refresh(row)
     return row
@@ -1065,6 +1478,7 @@ def reject_shift_swap(
         if actor_team_member_id is None or row.target_team_member_id != actor_team_member_id:
             raise PermissionError("Only the named member can decline this swap")
     _assert_transition(row, SWAP_STATUS_REJECTED)
+    offered_slot = _load_slot(db, row.offered_slot_id, organization_id=organization_id)
     row.status = SWAP_STATUS_REJECTED
     row.resolved_by_user_id = resolved_by_user_id
     record_audit(
@@ -1075,6 +1489,29 @@ def reject_shift_swap(
         entity_type="shift_swap_request",
         entity_id=row.id,
         details={},
+    )
+    actor_uid = resolved_by_user_id or _actor_user_id_for_member(db, actor_team_member_id)
+    payload = _swap_notification_payload(db, row, offered_slot)
+    participant_member_ids = [row.offered_by_team_member_id]
+    if row.target_team_member_id is not None:
+        participant_member_ids.append(row.target_team_member_id)
+    participant_users = linked_user_ids_for_team_members(
+        db,
+        organization_id=organization_id,
+        team_member_ids=participant_member_ids,
+    )
+    emit_notifications(
+        db,
+        organization_id=organization_id,
+        recipient_user_ids=participant_users,
+        event_type=EVENT_SWAP_REJECTED,
+        category=NOTIFICATION_CATEGORY_PARTICIPANT_UPDATE,
+        subject_type="shift_swap_request",
+        subject_id=row.id,
+        actor_user_id=actor_uid,
+        payload=payload,
+        dedupe_key=f"swap:{row.id}:rejected",
+        duty_date=offered_slot.slot_date,
     )
     db.commit()
     db.refresh(row)
@@ -1121,6 +1558,28 @@ def approve_shift_swap(
         entity_type="shift_swap_request",
         entity_id=row.id,
         details={},
+    )
+    payload = _swap_notification_payload(db, row, offered_slot)
+    participant_member_ids = [row.offered_by_team_member_id]
+    if row.target_team_member_id is not None:
+        participant_member_ids.append(row.target_team_member_id)
+    participant_users = linked_user_ids_for_team_members(
+        db,
+        organization_id=organization_id,
+        team_member_ids=participant_member_ids,
+    )
+    emit_notifications(
+        db,
+        organization_id=organization_id,
+        recipient_user_ids=participant_users,
+        event_type=EVENT_SWAP_APPROVED,
+        category=NOTIFICATION_CATEGORY_PARTICIPANT_UPDATE,
+        subject_type="shift_swap_request",
+        subject_id=row.id,
+        actor_user_id=resolved_by_user_id,
+        payload=payload,
+        dedupe_key=f"swap:{row.id}:approved",
+        duty_date=offered_slot.slot_date,
     )
     db.commit()
     db.refresh(row)
@@ -1208,6 +1667,28 @@ def apply_shift_swap(
         entity_type="shift_swap_request",
         entity_id=row.id,
         details={"plan_version_id": version.id},
+    )
+    payload = _swap_notification_payload(db, row, offered_slot)
+    participant_member_ids = [row.offered_by_team_member_id]
+    if row.target_team_member_id is not None:
+        participant_member_ids.append(row.target_team_member_id)
+    participant_users = linked_user_ids_for_team_members(
+        db,
+        organization_id=organization_id,
+        team_member_ids=participant_member_ids,
+    )
+    emit_notifications(
+        db,
+        organization_id=organization_id,
+        recipient_user_ids=participant_users,
+        event_type=EVENT_SWAP_APPLIED,
+        category=NOTIFICATION_CATEGORY_PARTICIPANT_UPDATE,
+        subject_type="shift_swap_request",
+        subject_id=row.id,
+        actor_user_id=applied_by_user_id,
+        payload=payload,
+        dedupe_key=f"swap:{row.id}:applied",
+        duty_date=offered_slot.slot_date,
     )
     db.commit()
     refresh_derived_window(
