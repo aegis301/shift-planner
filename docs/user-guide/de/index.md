@@ -51,5 +51,7 @@ Dieses Handbuch wird schrittweise um die folgenden Kapitel erweitert:
    - [Wünsche-Matrix planen](./08-planning-wishes-matrix.md) (`/planning`, Tab „Wünsche“)
    - [Finaler Dienstplan, Änderungssätze & Solver](./09-planning-roster-and-solver.md) (`/planning`, Tab „Finaler Dienstplan“)
    - [Analyse, Compliance, Fairness, Tausch & Stundenkonto](./10-planning-analysis-swaps-and-hours.md) (`/planning`, Tab „Analyse“, `/hours`)
-4. **Administration:** Teamverwaltung, Verträge, Arbeitszeitregeln, Datenschutz für Diensttätigkeit, Dienstgruppen, Dienstarten und Klinikfeiertage.
+4. **Administration:**
+   - [Teamverwaltung, Verträge & Arbeitszeitregeln](./11-admin-team-and-contracts.md) (`/organization/team/*`)
+   - [Dienstgruppen, Dienstarten & Klinikfeiertage](./12-admin-shifts-and-holidays.md) (`/organization/shifts/*`)
 5. **[Einstellungen, Tastenkürzel & Fehlerbehebung](./13-settings-and-troubleshooting.md):** Sprache, Organisationen, angemeldete Geräte, Passwortwechsel, Kontolöschung, Tastenkürzel-Referenz und häufige Fragen.

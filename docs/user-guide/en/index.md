@@ -51,5 +51,7 @@ This guide is organized into five parts that are being added incrementally:
    - [Planning the Wishes Matrix](./08-planning-wishes-matrix.md) (`/planning`, Requests tab)
    - [Final Roster, Change Sets & Solver](./09-planning-roster-and-solver.md) (`/planning`, Final roster tab)
    - [Analysis, Compliance, Fairness, Swaps & Hours Ledger](./10-planning-analysis-swaps-and-hours.md) (`/planning`, Analysis tab, `/hours`)
-4. **Administration:** Team management, contracts, working-time rules, duty-activity governance, shift groups, shift types, and organization holidays.
+4. **Administration:**
+   - [Team Management, Contracts & Working-Time Rules](./11-admin-team-and-contracts.md) (`/organization/team/*`)
+   - [Shift Groups, Shift Types & Organization Holidays](./12-admin-shifts-and-holidays.md) (`/organization/shifts/*`)
 5. **[Settings, Shortcuts & Troubleshooting](./13-settings-and-troubleshooting.md):** Language, organizations, signed-in devices, password change, account deletion, keyboard shortcut reference, and FAQ.
