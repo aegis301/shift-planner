@@ -138,6 +138,7 @@ one issue means a PR whose failures cannot be attributed.
 - [`docs/workbench/issues/23-solver-dialog-random-seed-input.md`](../workbench/issues/23-solver-dialog-random-seed-input.md) — Solver Generate dialog does not expose a `random_seed` input (UI fix)
 - [`docs/workbench/issues/24-hours-page-manual-derive-button.md`](../workbench/issues/24-hours-page-manual-derive-button.md) — Planner `/hours` page has no manual "Derive entries" button (docs fix)
 - [`docs/workbench/issues/25-seed-docs-target-month-unassigned.md`](../workbench/issues/25-seed-docs-target-month-unassigned.md) — `seed_docs` target month `2026-10` is unassigned (`0%` fill rate on dashboard screenshot; decision for Christian)
+- [`docs/workbench/issues/28-work-time-preset-unconfirmed-suffix-language.md`](../workbench/issues/28-work-time-preset-unconfirmed-suffix-language.md) — Work-time rule descriptions show the German "Werte vor Verwendung bestätigen" suffix in English UI (UI fix)
 
 ### Open decisions
 
