@@ -15,7 +15,7 @@ Companion documents:
   prompt. `created-issues.json` maps file prefix to GitHub issue number.
 - `docs/rollout/solver-spike-findings.md` — the CP-SAT spike. Issue #75 is built on it.
 
-Last updated: 2026-12-17.
+Last updated: 2026-12-18.
 
 ## What this rollout is
 
@@ -130,6 +130,19 @@ model nobody can debug. Tier A is the set the TdL fixture actually exercises and
 proved solvable in under a second. Tier B is the ArbZG rest and averaging family, which needs
 its own fixture profile to be testable at all — that profile now exists, but mixing the two into
 one issue means a PR whose failures cannot be attributed.
+
+### UI and docs discrepancies
+
+- [`docs/workbench/issues/21-dashboard-missing-member-tab.md`](../workbench/issues/21-dashboard-missing-member-tab.md) — Dashboard `/` has no Team Member tab (`AGENTS.md` mismatch; docs fix)
+- [`docs/workbench/issues/22-planning-wishes-interval-bar.md`](../workbench/issues/22-planning-wishes-interval-bar.md) — Date-range interval bar (`PlanningDayIntervalBar`) not rendered on `/planning` (docs fix or UI fix)
+- [`docs/workbench/issues/23-solver-dialog-random-seed-input.md`](../workbench/issues/23-solver-dialog-random-seed-input.md) — Solver Generate dialog does not expose a `random_seed` input (UI fix)
+- [`docs/workbench/issues/24-hours-page-manual-derive-button.md`](../workbench/issues/24-hours-page-manual-derive-button.md) — Planner `/hours` page has no manual "Derive entries" button (docs fix)
+- [`docs/workbench/issues/25-seed-docs-target-month-unassigned.md`](../workbench/issues/25-seed-docs-target-month-unassigned.md) — `seed_docs` target month `2026-10` is unassigned (`0%` fill rate on dashboard screenshot; decision for Christian)
+
+### Open decisions
+
+- [`docs/workbench/issues/26-member-profile-recurring-patterns-wording.md`](../workbench/issues/26-member-profile-recurring-patterns-wording.md) — Recurring planning patterns help text on `/profile` contradicts `AGENTS.md` (decision for Christian)
+- [`docs/workbench/issues/27-seed-docs-member-home-upcoming-duties.md`](../workbench/issues/27-seed-docs-member-home-upcoming-duties.md) — Member home (`/my`) screenshot is empty because `seed_docs` has no upcoming duties (decision for Christian)
 
 ## Decisions already made
 
