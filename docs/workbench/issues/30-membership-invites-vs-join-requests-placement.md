@@ -27,5 +27,5 @@ An admin looking for "invite someone" on the requests page will not find it.
 
 ## Affected docs
 
-- Admin guide (in progress, not yet on `main`): Team section, join requests and invites
+- `docs/user-guide/en/11-admin-team-and-contracts.md` and `docs/user-guide/de/11-admin-team-and-contracts.md` (Team section, join requests and invites; merged in PR #171)
 - `docs/user-guide/en/13-settings-and-troubleshooting.md` and `docs/user-guide/de/13-settings-and-troubleshooting.md` (organization code and joining)

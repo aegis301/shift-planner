@@ -31,6 +31,6 @@ Option A for the fairness policy, because the write route and MCP tool already e
 
 ## Affected docs
 
-- Admin guide (in progress, not yet on `main`)
+- `docs/user-guide/en/11-admin-team-and-contracts.md` and `docs/user-guide/de/11-admin-team-and-contracts.md` (merged in PR #171)
 - `docs/user-guide/en/09-planning-roster-and-solver.md` and `docs/user-guide/de/09-planning-roster-and-solver.md` (objective weights are described as "pre-filled from organization defaults")
 - `docs/user-guide/en/10-planning-analysis-swaps-and-hours.md` and `docs/user-guide/de/10-planning-analysis-swaps-and-hours.md` (fairness accounts)
