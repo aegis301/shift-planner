@@ -70,18 +70,18 @@ Unter **Diensttätigkeit** (`/organization/team/duty-activity`) steuern Administ
 - **Aufbewahrungs-Bereinigung:** Entfernt abgelaufene Diensttätigkeits-Einträge gemäß der eingestellten Aufbewahrungsfrist.
 - **Betriebsrats-Export:** Lädt eine rein aggregierte Auslastungsauswertung mit automatischer Kleingruppen-Unterdrückung herunter.
 
-## Beitrittsanfragen & Einladungen (`/organization/team/requests`)
+## Beitrittsanfragen (`/organization/team/requests`)
 
-Unter **Beitrittsanfragen** (`/organization/team/requests`) bearbeiten Administratoren offene Anfragen und verschicken Einladungen:
+Unter **Beitrittsanfragen** (`/organization/team/requests`) sehen Administratoren den öffentlichen Organisations-Code und bearbeiten offene Anfragen:
 
 - **Offene Beitrittsanfragen:** Genehmigen Sie eine Bewerbung entweder durch Anlegen und Verknüpfen eines neuen `TeamMember`-Profils oder durch Verknüpfen mit einem bestehenden, unverknüpften Profil (die Rolle wechselt zu `team_member`). Abgelehnte Bewerber können später eine neue Anfrage stellen.
-- **Organisationseinladungen:** Laden Sie bestehende oder neue Konten direkt in die Organisation ein.
 
-## Organisationseinstellungen (`/organization/team/organization`)
+## Organisation & Einladungen (`/organization/team/organization`)
 
-Unter **Organisation** (`/organization/team/organization`) pflegen Administratoren organisationsweite Einstellungen:
+Unter **Organisation** (`/organization/team/organization`) pflegen Administratoren organisationsweite Einstellungen und Mitgliedschafts-Einladungen:
 
 - **Name, Code (`slug`) & Zeitzone:** Zeigt den Organisationscode für den Beitritt und setzt die IANA-**Zeitzone** (Standard `Europe/Berlin`). Alle Dienst-Zeitpunkte, Nachtkennzeichen und Exporte rechnen in dieser Zeitzone; ein 24-Stunden-Dienst über die Herbst-Zeitumstellung zählt als 25 gesetzliche Stunden (im Frühjahr als 23 Stunden).
-- **Fairness-Richtlinie:** Konfiguriert das rollierende Zeitfenster (Standard 12 Monate) und die aktiven Fairness-Dimensionen.
-- **Solver-Konfiguration:** Legt Standard-Zielgewichte für den CP-SAT-Solver sowie die Obergrenze für das Zeitbudget je Lauf fest (Standard `120 s`).
+- **Harte Musterregeln:** Steuert, ob wiederkehrende Planungsmuster von Teammitgliedern als blockierende Regeln (`error`) durchgesetzt werden dürfen.
+- **Organisationseinladungen:** Laden Sie bestehende oder neue Konten direkt in die Organisation ein.
+- **Fairness-Richtlinie & Solver-Konfiguration:** Werden über API/MCP konfiguriert (`fairness_policy`, Standard-Zielgewichte für den CP-SAT-Solver sowie Obergrenze für das Zeitbudget je Lauf, Standard `120 s`).
 - **Organisation löschen:** Löscht die Organisation dauerhaft nach Eingabe des exakten Namens. Die Standard-Organisation (`DEFAULT_ORGANIZATION_ID`) ist vor dem Löschen geschützt.

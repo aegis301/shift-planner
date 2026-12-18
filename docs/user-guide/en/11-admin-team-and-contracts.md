@@ -70,18 +70,18 @@ Under **Duty activity** (`/organization/team/duty-activity`), administrators con
 - **Retention purge:** Remove expired duty-activity episodes according to the configured retention period.
 - **Works-council export:** Download an aggregate-only utilization export with automatic small-group suppression.
 
-## Join Requests & Invites (`/organization/team/requests`)
+## Join Requests (`/organization/team/requests`)
 
-Under **Join requests** (`/organization/team/requests`), administrators manage incoming requests and outgoing membership invites:
+Under **Join requests** (`/organization/team/requests`), administrators view the public organization code and manage incoming requests:
 
 - **Pending join requests:** Approve an applicant either by creating a new `TeamMember` profile and linking it, or by linking the applicant's login to an existing unlinked `TeamMember` profile (their role becomes `team_member`). You can also reject a request; the applicant can submit a new request afterwards.
-- **Organization invites:** Send admin membership invites to add existing or new accounts directly to the organization.
 
-## Organization Settings (`/organization/team/organization`)
+## Organization & Invites (`/organization/team/organization`)
 
-Under **Organization** (`/organization/team/organization`), administrators manage organization-wide settings:
+Under **Organization** (`/organization/team/organization`), administrators manage organization-wide settings and membership invites:
 
 - **Name, code (`slug`), and time zone:** View the organization code used when joining and set the IANA **time zone** (default `Europe/Berlin`). Roster slot instants, night flags, and exports convert through this zone; a 24 h wall-clock duty spanning the autumn daylight-saving change counts as 25 statutory hours (and 23 hours in spring).
-- **Fairness policy:** Configure the rolling window length (default 12 months) and active fairness dimensions.
-- **Solver configuration:** Set the default CP-SAT objective weights and the per-run time-budget ceiling (default `120 s`).
+- **Hard pattern rules:** Configure whether recurring member planning patterns may be enforced as blocking (`error`) rules.
+- **Organization invites:** Send admin membership invites to add existing or new accounts directly to the organization.
+- **Fairness policy & solver configuration:** Configured via API/MCP (`fairness_policy`, default CP-SAT objective weights, and per-run time-budget ceiling, default `120 s`).
 - **Delete organization:** Permanently deletes the organization after typing its exact name as confirmation. The default organization (`DEFAULT_ORGANIZATION_ID`) is protected from deletion.
