@@ -43,5 +43,9 @@ export const queryKeys = {
     ["compliance-report", organizationId, periodId, shiftGroupId] as const,
   dutyUtilization: (organizationId: number, rosterSlotId: number) =>
     ["duty-utilization", organizationId, rosterSlotId] as const,
-  solverConfig: (organizationId: number) => ["solver-config", organizationId] as const
+  solverConfig: (organizationId: number) => ["solver-config", organizationId] as const,
+  notifications: (organizationId: number) => ["notifications", organizationId] as const,
+  unreadNotifications: (organizationId: number) => ["notifications-unread", organizationId] as const,
+  notificationPreferences: (organizationId: number) =>
+    ["notification-preferences", organizationId] as const
 };

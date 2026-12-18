@@ -19,6 +19,16 @@ class Settings(BaseSettings):
     mcp_duty_activity_individual_read: bool = False
     default_organization_id: int = 1
     solver_worker_poll_interval_seconds: float = 1.0
+    notification_worker_poll_interval_seconds: float = 5.0
+    notification_retention_days: int = 90
+    swap_expiry_warning_days: int = 3
+    swap_marketplace_urgent_days: int = 7
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_username: str | None = None
+    smtp_password: str | None = None
+    smtp_from_email: str | None = None
+    smtp_use_tls: bool = True
     backend_cors_origins: str = "http://localhost:18130"
     session_cookie_secure: bool = False
     session_cookie_domain: str | None = None
