@@ -1,6 +1,6 @@
 # Rollout Plan — Compliance, Fairness, Solver and Swaps
 
-Status: proposed
+Status: shipped (R1–R4 on `main`)
 Date: 2026-09-08
 Owner: @aegis301
 Baseline: `main` at `99b5089`
@@ -289,13 +289,13 @@ track B (time):    05 → 06 → 07 ─┼→ 09 → 10, 16
 
 ---
 
-## 7. Open decisions
+## 7. Open decisions (settled)
 
-1. `ContractGroup` vs. `WorkerGroup` as the entity name — decide before issue 05 ships.
-2. Which tariff presets ship first — TdL only, or TdL + VKA.
-3. Retention default for duty-activity episodes.
-4. Whether the compliance report is planner-visible or admin-only by default.
-5. Solver time budget per run, and whether it is an org setting.
+1. `ContractGroup` vs. `WorkerGroup` as the entity name — **Settled:** `ContractGroup` (`backend/app/models/entities.py`, `backend/app/services/contract_groups.py`).
+2. Which tariff presets ship first — TdL only, or TdL + VKA — **Settled:** `ArbZG-Grundmodell`, `TV-Ärzte (TdL)`, and `TV-Ärzte (VKA)` all shipped (`backend/app/services/work_time_preset_catalog.py`).
+3. Retention default for duty-activity episodes — **Settled:** 24 months (`retention_months = 24`, configurable per organization via `DutyActivityAccessPolicy`).
+4. Whether the compliance report is planner-visible or admin-only by default — **Settled:** planner-visible (`get_current_planning_user`, scoped to the planner's `shift_group_id`; admins may omit `shift_group_id`).
+5. Solver time budget per run, and whether it is an org setting — **Settled:** per-run `time_budget_seconds` capped by the organization setting `Organization.solver_time_budget_ceiling_seconds` (default 120 s).
 
 ---
 
