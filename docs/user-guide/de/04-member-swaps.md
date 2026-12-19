@@ -35,3 +35,12 @@ Bevor ein Tausch angeboten, übernommen oder angenommen werden kann, prüft Shif
 - **Gesetzliche Arbeitszeitregeln über alle Dienstgruppen:** Ruhezeiten, tägliche Höchstgrenzen und aufeinanderfolgende Arbeitstage werden über **alle** Dienstgruppen geprüft, in denen die Person eingeteilt ist. Dadurch können Ruhezeiten nicht durch einen Tausch zwischen zwei Gruppen umgangen werden.
 - **Fehler vs. Warnungen:** Verstöße mit Schweregrad **Fehler** (`error`) blockieren den Schritt und nennen die konkrete Regel. **Warnungen** (`warning`) erlauben den Antrag und werden dem Planer zur Prüfung in der Freigabe-Warteschlange angezeigt.
 - **Sortierung nach Fairness:** Vorschlagslisten für mögliche Übernehmende werden anhand der dienstspezifischen Fairness-Abweichung sortiert (unterversorgte Personen zuerst).
+
+## Benachrichtigungen und automatischer Ablauf
+
+Shift Planner informiert Beteiligte direkt über das Glockensymbol in der Kopfzeile (In-App-Postfach) sowie optional per E-Mail:
+
+- **Offene Dienstabgaben:** Berechtigte Mitglieder erhalten eine Benachrichtigung (standardmäßig In-App sofort, E-Mail deaktiviert oder als Tagesübersicht; innerhalb von 7 Tagen vor dem Dienst sofort).
+- **Direkte Tauschanfragen, Übernahmen, Freigaben, Ablehnungen und Anwendungen:** Direkt Beteiligte sowie zuständige Planerinnen und Planer bei Freigabeanfragen werden sofort informiert.
+- **Ablaufwarnung und automatischer Ablauf:** Drei Tage vor dem Dienstdatum erhalten Beteiligte (und bei offener Freigabe die Planung) eine Ablaufwarnung. Nach Verstreichen des Dienstdatums laufen offene Tauschanfragen automatisch ab.
+- **Einstellungen:** Unter **Einstellungen** → **Benachrichtigungen** legen Sie pro Kategorie In-App, E-Mail und Zustellart (**Sofort** oder **Tagesübersicht**) fest. Benachrichtigungen sind streng empfängerprivat; Administratoren können fremde Postfächer nicht einsehen.

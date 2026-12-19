@@ -10,6 +10,7 @@ from app.api.v1 import (
     fairness,
     matrix,
     me,
+    notifications,
     organization_admin,
     organization_holidays,
     organizations_public,
@@ -53,5 +54,6 @@ api_router.include_router(shift_swaps.router)
 api_router.include_router(dashboard.router)
 api_router.include_router(matrix.router)
 api_router.include_router(me.router)
+api_router.include_router(notifications.router)
 api_router.include_router(roster_matrix.router)
 api_router.include_router(roster_matrix.export_router)

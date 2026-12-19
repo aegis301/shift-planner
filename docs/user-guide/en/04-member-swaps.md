@@ -35,3 +35,12 @@ Before a swap can be opened, claimed, or accepted, Shift Planner automatically e
 - **Cross-group statutory working-time rules:** Rest periods, daily caps, and consecutive working days are checked across **every** shift group a person holds duties in, so statutory limits cannot be bypassed across groups.
 - **Errors vs. warnings:** Findings with severity **error** block the transition and name the violated rule. **Warning** findings allow the request and are attached for the planner to review in the approval queue.
 - **Fairness ranking:** Candidate lists are ranked by slot-relevant fairness deviation (under-served colleagues first).
+
+## Notifications and Automatic Expiry
+
+Shift Planner informs participants through the bell icon in the header (in-app inbox) and optionally by email:
+
+- **Open giveaways:** Eligible members receive a notification (by default in-app immediate, email off or daily digest; urgent duties within 7 days bypass the digest).
+- **Direct proposals, claims, approvals, rejections, and applications:** Direct participants — and scoped planners when approval is needed — are notified immediately.
+- **Expiry warning and automatic expiry:** Three days before the duty date, participants (and scoped planners when approval is pending) receive an expiry warning. Once the duty date passes, unresolved requests expire automatically.
+- **Preferences:** Under **Settings** → **Notifications**, configure in-app, email, and delivery mode (**Immediate** or **Daily digest**) per category. Notifications are strictly recipient-private; administrators cannot browse another person's inbox.

@@ -76,6 +76,7 @@ Shipped:
 - Hot-fix: workload table beside the roster grid, shift-group coverage checked on the slot date with a refusal reason per blocked candidate, and the shift-group page as the only membership editor
 - CP-SAT roster model, tier B (`#164`): `min_rest_period`, `rest_after_long_duty`, and `weekly_average_cap` encoded via `to_cpsat` in `statutory.py`. The infeasible fixture with `--rng-seed 1` / 2026-10 leaves `bd24` unstaffable on **2026-10-01** and **2026-10-21**. Those two holes are deliberate infeasibility (property requirement plus no-gos and blocking day statuses on the three `facharzt=ja` members). Do not change the seed or the fixture to fill them. Tier B does not move them: the profile uses the TdL preset, and the slots have an empty eligibility mask.
 - Bilingual user documentation (`docs/user-guide/{de,en}/`) covering Getting Started, Team Member Companion, Planner Workbench, Organization & Shift Administration, and Settings & Troubleshooting, with automated English Playwright screenshots (`npm run docs:screenshots`) and CI parity/link/asset validation (`npm run docs:check`).
+- Swap notifications and eager expiry (`#101`): durable recipient-private in-app notifications (`Notification`, `NotificationDelivery`, `UserNotificationPreference`), emission inside `shift_swaps.py` transactions, category-by-channel preferences, provider-neutral SMTP adapter, scheduled `notification-worker` (warnings at 3 days, eager expiry for all expireable statuses including `approved`, 90-day retention purge), shell bell popover + Settings preferences card, and MCP aggregate delivery-health resource + guarded sweep tool.
 
 ## Roadmap
 
@@ -93,7 +94,7 @@ Shipped:
 | 10 | #147 | Organization holidays ("treat as holiday") | shipped |
 | 11 | #151 | Organization holidays update existing rosters | shipped |
 | 12 | #149 | Day/night wishes, existing shifts only, no-go for every shift | shipped |
-| 13 | #101 | Swap notifications and eager expiry | open (design: [`docs/rollout/swap-notifications-design.md`](swap-notifications-design.md)) |
+| 13 | #101 | Swap notifications and eager expiry | shipped |
 
 Backlog, not part of the rollout: #34, #44, #51, #52, #53, #54.
 
