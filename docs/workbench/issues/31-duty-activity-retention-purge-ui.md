@@ -34,5 +34,5 @@ Option B for now. The purge is a retention job, not a planner action, and the CL
 
 ## Affected docs
 
-- Admin guide (in progress, not yet on `main`): Duty activity and retention
+- `docs/user-guide/en/11-admin-team-and-contracts.md` and `docs/user-guide/de/11-admin-team-and-contracts.md` (Duty activity and retention; merged in PR #171)
 - No member guide page covers retention today (`docs/user-guide/en/05-member-duty-activity-and-hours.md` does not mention it), so the admin guide is the only affected page.

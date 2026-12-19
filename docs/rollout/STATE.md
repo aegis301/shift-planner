@@ -84,7 +84,7 @@ Shipped:
 |---|---|---|---|
 | 1 | #74 | SolverRun persistence + async execution | shipped |
 | 2 | #75 | Build the CP-SAT model from the rule layer — **Tier A only** | shipped |
-| 3 | #164 | Tier B encodings: `min_rest_period`, `rest_after_long_duty`, `weekly_average_cap` | this change |
+| 3 | #164 | Tier B encodings: `min_rest_period`, `rest_after_long_duty`, `weekly_average_cap` | shipped |
 | 4 | #76 | Solver controls in the planning workspace and MCP | shipped |
 | 5 | #77 | Shift swap and giveaway requests with legality checks | shipped |
 | 6 | #78 | Swap marketplace UI and planner approval queue | shipped |
@@ -92,9 +92,9 @@ Shipped:
 | 8 | *(fix)* | Swap legality sees duties in other shift groups | shipped |
 | 9 | #100 | Planner view of unresolved giveaways and unanswered proposals | shipped |
 | 10 | #147 | Organization holidays ("treat as holiday") | shipped |
-| 11 | #151 | Organization holidays update existing rosters | this change |
-| 11 | #149 | Day/night wishes, existing shifts only, no-go for every shift | this change |
-| 12 | #101 | Swap notifications and eager expiry | shipped |
+| 11 | #151 | Organization holidays update existing rosters | shipped |
+| 12 | #149 | Day/night wishes, existing shifts only, no-go for every shift | shipped |
+| 13 | #101 | Swap notifications and eager expiry | shipped |
 
 Backlog, not part of the rollout: #34, #44, #51, #52, #53, #54.
 
@@ -120,7 +120,7 @@ dependencies are in the ADR's **Work plan** table.
 | #119 | Bearer tokens and device sessions | shipped |
 | #120 | Member API `/api/v1/me` | shipped |
 | #121 | npm workspace and shared packages | shipped |
-| #156 | Resizable workbench panes (roster grid, workload, inspector in one panel) | this change |
+| #156 | Resizable workbench panes (roster grid, workload, inspector in one panel) | shipped |
 | #122 | Expo member app scaffold | deferred |
 | #123 | Offline duty activity capture | deferred |
 | #124 | Member app: wishes, swaps, hours, calendar | deferred |
@@ -140,16 +140,16 @@ one issue means a PR whose failures cannot be attributed.
 - [`docs/workbench/issues/22-planning-wishes-interval-bar.md`](../workbench/issues/22-planning-wishes-interval-bar.md) — Date-range interval bar (`PlanningDayIntervalBar`) not rendered on `/planning` (docs fix or UI fix)
 - [`docs/workbench/issues/23-solver-dialog-random-seed-input.md`](../workbench/issues/23-solver-dialog-random-seed-input.md) — Solver Generate dialog does not expose a `random_seed` input (UI fix)
 - [`docs/workbench/issues/24-hours-page-manual-derive-button.md`](../workbench/issues/24-hours-page-manual-derive-button.md) — Planner `/hours` page has no manual "Derive entries" button (docs fix)
-- [`docs/workbench/issues/25-seed-docs-target-month-unassigned.md`](../workbench/issues/25-seed-docs-target-month-unassigned.md) — `seed_docs` target month `2026-10` is unassigned (`0%` fill rate on dashboard screenshot; decision for Christian)
 - [`docs/workbench/issues/28-work-time-preset-unconfirmed-suffix-language.md`](../workbench/issues/28-work-time-preset-unconfirmed-suffix-language.md) — Work-time rule descriptions show the German "Werte vor Verwendung bestätigen" suffix in English UI (UI fix)
-- [`docs/workbench/issues/29-organization-fairness-and-solver-config-ui.md`](../workbench/issues/29-organization-fairness-and-solver-config-ui.md) — Organization page has no UI for fairness policy or solver configuration (decision for Christian)
 - [`docs/workbench/issues/30-membership-invites-vs-join-requests-placement.md`](../workbench/issues/30-membership-invites-vs-join-requests-placement.md) — Membership invites are on the organization page, not the join requests page (docs fix, recommended)
-- [`docs/workbench/issues/31-duty-activity-retention-purge-ui.md`](../workbench/issues/31-duty-activity-retention-purge-ui.md) — Duty activity retention purge has no UI button; runs only through CLI or MCP (decision for Christian)
 
 ### Open decisions
 
+- [`docs/workbench/issues/25-seed-docs-target-month-unassigned.md`](../workbench/issues/25-seed-docs-target-month-unassigned.md) — `seed_docs` target month `2026-10` is unassigned (`0%` fill rate on dashboard screenshot; decision for Christian)
 - [`docs/workbench/issues/26-member-profile-recurring-patterns-wording.md`](../workbench/issues/26-member-profile-recurring-patterns-wording.md) — Recurring planning patterns help text on `/profile` contradicts `AGENTS.md` (decision for Christian)
 - [`docs/workbench/issues/27-seed-docs-member-home-upcoming-duties.md`](../workbench/issues/27-seed-docs-member-home-upcoming-duties.md) — Member home (`/my`) screenshot is empty because `seed_docs` has no upcoming duties (decision for Christian)
+- [`docs/workbench/issues/29-organization-fairness-and-solver-config-ui.md`](../workbench/issues/29-organization-fairness-and-solver-config-ui.md) — Organization page has no UI for fairness policy or solver configuration (decision for Christian)
+- [`docs/workbench/issues/31-duty-activity-retention-purge-ui.md`](../workbench/issues/31-duty-activity-retention-purge-ui.md) — Duty activity retention purge has no UI button; runs only through CLI or MCP (decision for Christian)
 
 ## Decisions already made
 
