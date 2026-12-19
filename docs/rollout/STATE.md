@@ -139,7 +139,6 @@ one issue means a PR whose failures cannot be attributed.
 - [`docs/workbench/issues/22-planning-wishes-interval-bar.md`](../workbench/issues/22-planning-wishes-interval-bar.md) — Date-range interval bar (`PlanningDayIntervalBar`) not rendered on `/planning` (docs fix or UI fix)
 - [`docs/workbench/issues/23-solver-dialog-random-seed-input.md`](../workbench/issues/23-solver-dialog-random-seed-input.md) — Solver Generate dialog does not expose a `random_seed` input (UI fix)
 - [`docs/workbench/issues/24-hours-page-manual-derive-button.md`](../workbench/issues/24-hours-page-manual-derive-button.md) — Planner `/hours` page has no manual "Derive entries" button (docs fix)
-- [`docs/workbench/issues/28-work-time-preset-unconfirmed-suffix-language.md`](../workbench/issues/28-work-time-preset-unconfirmed-suffix-language.md) — Work-time rule descriptions show the German "Werte vor Verwendung bestätigen" suffix in English UI (UI fix)
 - [`docs/workbench/issues/30-membership-invites-vs-join-requests-placement.md`](../workbench/issues/30-membership-invites-vs-join-requests-placement.md) — Membership invites are on the organization page, not the join requests page (docs fix, recommended)
 
 ### Open decisions
