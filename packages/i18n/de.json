@@ -542,6 +542,7 @@
   "workTimePresetsTitle": "Vorlagen",
   "workTimePresetAdopt": "Übernehmen",
   "workTimePresetUnconfirmed": "Werte unbestätigt",
+  "workTimePresetUnconfirmedRuleNote": "Werte vor Verwendung bestätigen",
   "workTimePresetDisclaimer": "Vorlagen sind technische Ausgangswerte und keine Rechtsberatung. Vor dem Einsatz müssen Betriebsrat und Rechtsberatung die Zahlen bestätigen.",
   "contractGroupsTitle": "Vertragsgruppen",
   "contractGroupsHelp": "Vertragsgruppen legen Wochenstunden, Urlaubsanspruch, Anrechnungsregeln je Dienstkategorie und die Zuordnung von Tagesstatus fest. Beschäftigungsanteile liegen in datierten Perioden je Teammitglied.",

@@ -542,6 +542,7 @@
   "workTimePresetsTitle": "Presets",
   "workTimePresetAdopt": "Adopt",
   "workTimePresetUnconfirmed": "Values unconfirmed",
+  "workTimePresetUnconfirmedRuleNote": "Confirm values before use",
   "workTimePresetDisclaimer": "Presets are engineering defaults, not legal advice. Confirm the numbers with the works council and legal counsel before use.",
   "contractGroupsTitle": "Contract groups",
   "contractGroupsHelp": "Contract groups define weekly hours, vacation entitlement, per-category credit rules, and day-status mappings. Employment percentage lives on dated periods per team member.",

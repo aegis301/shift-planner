@@ -77,14 +77,13 @@ def _tv_aerzte_groups(*, prefix: str) -> list[dict]:
     )
 
 
-def _tv_aerzte_rules(*, tariff: str, confirmed: bool) -> list[dict]:
-    suffix = "" if confirmed else " — Werte vor Verwendung bestätigen"
+def _tv_aerzte_rules(*, tariff: str) -> list[dict]:
     return _rules(
         [
             {
                 "type": "max_daily_working_time",
                 "severity": "error",
-                "source_note": f"§ 7 TV-Ärzte ({tariff}){suffix}",
+                "source_note": f"§ 7 TV-Ärzte ({tariff})",
                 "base_hours": "8",
                 "extended_hours": "24",
                 "extension_requires_duty_hours": "8",
@@ -92,7 +91,7 @@ def _tv_aerzte_rules(*, tariff: str, confirmed: bool) -> list[dict]:
             {
                 "type": "opt_out_weekly_cap",
                 "severity": "warning",
-                "source_note": f"§ 7 Abs. 5 TV-Ärzte ({tariff}){suffix}",
+                "source_note": f"§ 7 Abs. 5 TV-Ärzte ({tariff})",
                 "hours_by_tier": {
                     "stufe_i": "58",
                     "stufe_ii": "54",
@@ -103,7 +102,7 @@ def _tv_aerzte_rules(*, tariff: str, confirmed: bool) -> list[dict]:
             {
                 "type": "max_duties_per_period",
                 "severity": "warning",
-                "source_note": f"§ 7 Abs. 5a TV-Ärzte ({tariff}){suffix}",
+                "source_note": f"§ 7 Abs. 5a TV-Ärzte ({tariff})",
                 "count": 4,
                 "period": "month",
                 "additional_allowance_per_quarter": 1,
@@ -112,7 +111,7 @@ def _tv_aerzte_rules(*, tariff: str, confirmed: bool) -> list[dict]:
             {
                 "type": "duty_utilization_bands",
                 "severity": "info",
-                "source_note": f"§ 7 TV-Ärzte ({tariff}) Bereitschaftsdienst-Stufen{suffix}",
+                "source_note": f"§ 7 TV-Ärzte ({tariff}) Bereitschaftsdienst-Stufen",
                 "stufe_i_max_percent": "25",
                 "on_call_max_percent": "49",
             },
@@ -175,14 +174,14 @@ def work_time_preset_catalog() -> list[dict]:
             "code": PRESET_CODE_TDL,
             "name": "TV-Ärzte (TdL)",
             "values_confirmed": True,
-            "rules": _tv_aerzte_rules(tariff="TdL", confirmed=True),
+            "rules": _tv_aerzte_rules(tariff="TdL"),
             "contract_groups": _tv_aerzte_groups(prefix="TV-Ärzte (TdL)"),
         },
         {
             "code": PRESET_CODE_VKA,
             "name": "TV-Ärzte (VKA)",
             "values_confirmed": False,
-            "rules": _tv_aerzte_rules(tariff="VKA", confirmed=False),
+            "rules": _tv_aerzte_rules(tariff="VKA"),
             "contract_groups": _tv_aerzte_groups(prefix="TV-Ärzte (VKA)"),
         },
     ]
